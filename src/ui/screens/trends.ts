@@ -57,7 +57,7 @@ function evidenceTable(data: TrendData): Html {
           : null
       }</td></tr>`,
   );
-  return html`<table class="evidence-table"><caption class="visually-hidden">${TRENDS.cardEvidence}</caption><thead><tr><th scope="col">family</th><th scope="col">samples</th><th scope="col">decayed z</th><th scope="col">sponsored share</th><th scope="col">verdict</th></tr></thead><tbody>${joinHtml(rows)}</tbody></table>`;
+  return html`<div class="table-scroll"><table class="evidence-table"><caption class="visually-hidden">${TRENDS.cardEvidence}</caption><thead><tr><th scope="col">family</th><th scope="col">samples</th><th scope="col">decayed z</th><th scope="col">sponsored share</th><th scope="col">verdict</th></tr></thead><tbody>${joinHtml(rows)}</tbody></table></div>`;
 }
 
 /** One product's full evidence card (§1.3 bundle: label + confidence + families). */

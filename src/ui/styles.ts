@@ -270,6 +270,7 @@ legend { font-weight: 700; padding: 0 var(--space-2); }
 .ad-slot { background: var(--status-sponsored-tint); border: 1px solid var(--status-sponsored); border-radius: var(--radius-1); padding: var(--space-2); overflow: hidden; }
 
 /* Trend evidence table */
+.table-scroll { overflow-x: auto; }
 .evidence-table { width: 100%; border-collapse: collapse; font-family: var(--font-data); font-size: var(--text-data-size); }
 .evidence-table th { text-align: left; font-family: var(--font-data); font-size: var(--text-overline-size); letter-spacing: var(--text-overline-tracking); text-transform: uppercase; font-weight: var(--text-overline-weight); color: var(--color-graphite); padding: var(--space-2) var(--space-3) var(--space-2) 0; border-bottom: 1px solid var(--color-ink); }
 .evidence-table td { padding: var(--space-2) var(--space-3) var(--space-2) 0; border-bottom: 1px solid var(--color-rule); vertical-align: top; }
@@ -278,6 +279,15 @@ legend { font-weight: 700; padding: 0 var(--space-2); }
 .status-table { width: 100%; border-collapse: collapse; }
 .status-table th { text-align: left; font-family: var(--font-data); font-size: var(--text-overline-size); letter-spacing: var(--text-overline-tracking); text-transform: uppercase; font-weight: var(--text-overline-weight); color: var(--color-graphite); padding: var(--space-2) var(--space-3) var(--space-2) 0; border-bottom: 1px solid var(--color-ink); }
 .status-table td { padding: var(--space-2) var(--space-3) var(--space-2) 0; border-bottom: 1px solid var(--color-rule); font-family: var(--font-data); font-size: var(--text-data-size); }
+
+/* Mobile-only tap-target repair (D2). Below lg, adjacent action buttons in a
+   paragraph wrap with zero gap, the wordmark and disclosure summaries render
+   under the touch minimum. Desktop (>= lg) geometry is unchanged. */
+@media (max-width: ${BREAKPOINTS.lg - 1}px) {
+  p:has(> .button) { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .wordmark { padding-block: var(--space-2); }
+  summary.text-label { min-height: var(--touch-target); display: flex; align-items: center; }
+}
 
 /* Motion discipline (direction §8). */
 @media (prefers-reduced-motion: reduce) {
