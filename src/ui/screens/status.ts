@@ -67,9 +67,9 @@ export function renderStatus(state: StatusScreenState): Screen {
     return [
       {
         kind: "content" as const,
-        body: html`<table class="status-table"><caption class="visually-hidden">${STATUS.title}</caption><thead><tr><th scope="col">${STATUS.sourceCol}</th><th scope="col">${STATUS.freshnessCol}</th><th scope="col">${STATUS.circuitCol}</th><th scope="col">${STATUS.modeCol}</th></tr></thead><tbody>${joinHtml(
+        body: html`<div class="table-scroll"><table class="status-table"><caption class="visually-hidden">${STATUS.title}</caption><thead><tr><th scope="col">${STATUS.sourceCol}</th><th scope="col">${STATUS.freshnessCol}</th><th scope="col">${STATUS.circuitCol}</th><th scope="col">${STATUS.modeCol}</th></tr></thead><tbody>${joinHtml(
           sources.map(sourceRow),
-        )}</tbody></table>`,
+        )}</tbody></table></div>`,
       },
     ];
   });
