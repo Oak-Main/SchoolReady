@@ -1,0 +1,68 @@
+{
+  "version": 2,
+  "master_checks": true,
+  "domain": "backtoacademy.com",
+  "origin": "https://backtoacademy.com",
+  "site_url": "https://backtoacademy.com",
+  "dist_dir": "dist-aeo",
+  "name": "backtoacademy.com — K-8 School Supply Planner",
+  "description": "Free, anonymous-first U.S. K-8 back-to-school planning utility (fixture-mode validation beta): supply list normalization, multi-child inventory merge, landed basket comparison, evidence-graded worth-it filter, and CPSC recall screening.",
+  "stale_blacklist": [
+    "must-have",
+    "guaranteed fit",
+    "school approved",
+    "guaranteed savings",
+    "guaranteed delivery",
+    "safest",
+    "best for every child",
+    "risk-free",
+    "utm_source",
+    "/_aeo/attribution"
+  ],
+  "pages": [
+    {
+      "id": "index",
+      "path": "/",
+      "file": "index.html",
+      "title": "Turn the supply list into a finished errand",
+      "description": "Anonymous-first U.S. K-8 back-to-school supply planner with multi-child inventory merge, landed basket trade-offs, worth-it evidence filtering, and CPSC recall screening."
+    },
+    {
+      "id": "methodology",
+      "path": "/methodology",
+      "file": "methodology/index.html",
+      "title": "How the math works",
+      "description": "Audit trail for list parsing, net-required subtraction, Pareto landed basket math, 3-of-5 signal family trend rules, 10-field provenance, and CPSC recall matching."
+    },
+    {
+      "id": "privacy",
+      "path": "/privacy",
+      "file": "privacy/index.html",
+      "title": "Privacy policy",
+      "description": "Plain-language privacy posture for anonymous-first K-8 planning, zero-PII stripping, 15-minute upload deletion, and self-service JSON export or deletion."
+    },
+    {
+      "id": "terms",
+      "path": "/terms",
+      "file": "terms/index.html",
+      "title": "Terms of use",
+      "description": "Terms governing the fixture-mode validation beta, informational disclaimers, third-party retailer links, and governing law."
+    }
+  ],
+  "fanout_queries": [
+    {
+      "query": "How can parents organize a K-8 school supply list into a store-ready shopping plan without creating an account or uploading child details?",
+      "page_id": "index"
+    }
+  ],
+  "vector_targets": [
+    {
+      "file": "index.html",
+      "path": "/",
+      "section_id": "k8-supply-planning-and-cpsc-safety-checks",
+      "queries": [
+        "How can parents organize a K-8 school supply list into a store-ready shopping plan without creating an account or uploading child details?"
+      ]
+    }
+  ]
+}

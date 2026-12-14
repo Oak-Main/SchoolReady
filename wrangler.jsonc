@@ -32,15 +32,21 @@
       "migrations_dir": "migrations"
     }
   ],
-  // KV (Phase 2, ingestion-engineer): one namespace for the §2-sanctioned
+  // KV (Phase 2, ingestion-engineer): SOURCE_KV holds the §2-sanctioned
   // source-health snapshots ('health:<sourceId>'), stale-while-revalidate
   // cache envelopes ('cache:<sourceId>'), and runtime flag overrides
   // ('flags:overrides') — key prefixes in src/ingestion/source-health.ts.
-  // The namespace is live; its contents remain fixture-source cache metadata.
+  // AEO_MD_KV serves compiled read-only Markdown mirrors (/llms.txt, /*.md,
+  // /aeo/*.md) for public informational routes only under strict zero-telemetry
+  // isolation (§1.7: zero telemetry database binding; /_aeo/attribution is 405).
   "kv_namespaces": [
     {
       "binding": "SOURCE_KV",
       "id": "d3d1313129604e5d83be2de8a8fffe74"
+    },
+    {
+      "binding": "AEO_MD_KV",
+      "id": "acdfe3e449874e9482758b647bac0559"
     }
   ],
   // R2 (Phase 3, parser-engineer): §2 sanctions R2 ONLY for transient upload

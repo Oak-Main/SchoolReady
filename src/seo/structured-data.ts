@@ -10,6 +10,8 @@
  * when it does.)
  */
 import { BRAND } from "../../config/brand";
+import { HOME } from "../ui/copy/en";
+import { AEO_LAST_UPDATED, HOME_AEO } from "../ui/copy/aeo";
 import { canonicalOrigin } from "./config";
 
 /**
@@ -104,6 +106,64 @@ export function breadcrumbJsonLd(items: readonly BreadcrumbItem[]): object {
       position: index + 1,
       name: item.name,
       item: `${origin}${item.path}`,
+    })),
+  };
+}
+
+/**
+ * Organization node synchronized with config/brand.ts legal entity fields.
+ * Carries zero invented commercial/rating properties.
+ */
+export function organizationJsonLd(): object {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: BRAND.legalEntity,
+    alternateName: BRAND.name,
+    url: `${canonicalOrigin()}/`,
+    email: BRAND.legalEmail,
+  };
+}
+
+/**
+ * WebApplication node synchronized with visible homepage copy and config/brand.ts.
+ * Uses isAccessibleForFree (never Offer/price) to preserve the invented-markup guard.
+ */
+export function webApplicationJsonLd(): object {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: BRAND.name,
+    url: `${canonicalOrigin()}/`,
+    description: HOME.lead,
+    applicationCategory: "EducationalApplication",
+    operatingSystem: "Web",
+    isAccessibleForFree: true,
+    dateModified: AEO_LAST_UPDATED,
+    publisher: {
+      "@type": "Organization",
+      name: BRAND.legalEntity,
+      url: `${canonicalOrigin()}/`,
+    },
+  };
+}
+
+/**
+ * FAQPage node synchronized directly with HOME_AEO.faqItems rendered in the
+ * visible homepage DOM so structured data never drifts from visible text.
+ */
+export function faqPageJsonLd(): object {
+  const items = HOME_AEO.faqItems(BRAND.name, BRAND.domain);
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
     })),
   };
 }

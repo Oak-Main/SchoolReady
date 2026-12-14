@@ -8,6 +8,8 @@ declare global {
       DB: D1Database;
       /** Mirrors wrangler.jsonc (Phase 2: health/cache/flag-override keys). */
       SOURCE_KV: KVNamespace;
+      /** Mirrors wrangler.jsonc (read-only public informational AEO Markdown mirrors; zero telemetry). */
+      AEO_MD_KV: KVNamespace;
       /** Mirrors wrangler.jsonc (Phase 3: transient upload buffer, hard TTL). */
       UPLOAD_BUFFER: R2Bucket;
       /** Mirrors wrangler.jsonc (Phase 5: ingestion-refresh queue producer). */

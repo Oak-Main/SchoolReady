@@ -1,6 +1,7 @@
 import { BRAND } from "../config/brand";
 import { DEFAULT_FLAGS } from "../config/flags";
 import type { SourceId } from "../config/flags";
+import { handleAeoRequest, withAeoHtmlHeaders } from "./aeo/ax";
 import { handleApiRequest } from "./api/routes";
 import { handleUiRequest } from "./ui/server";
 import type { ApiDeps, FixtureLibrary } from "./api/deps";
@@ -50,6 +51,12 @@ export interface Env {
    * Prefixes defined in src/ingestion/source-health.ts + src/api/rate-limit.ts.
    */
   SOURCE_KV: KVNamespace;
+  /**
+   * Read-only KV namespace serving compiled public informational AEO Markdown
+   * mirrors (/llms.txt, /*.md, /aeo/*.md). Strictly zero-telemetry (§1.7):
+   * no AEO_DB binding exists on this Worker.
+   */
+  AEO_MD_KV?: KVNamespace;
   /**
    * R2 transient upload buffer (Phase 3): the ONLY sanctioned R2 use (§2) —
    * uploaded list photos/PDFs held under a hard TTL while being parsed, then
@@ -261,6 +268,10 @@ async function route(request: Request, env: Env): Promise<Response> {
       fixtureMode: DEFAULT_FLAGS.fixtureMode,
     });
   }
+  // Zero-telemetry AX layer: /_aeo/attribution (405), /llms.txt, public *.md
+  // mirrors, and Accept: text/markdown on public informational routes only.
+  const aeoResponse = await handleAeoRequest(request, env.AEO_MD_KV);
+  if (aeoResponse) return aeoResponse;
   if (url.pathname.startsWith("/api/")) {
     return handleApiRequest(request, buildApiDeps(env));
   }
@@ -268,6 +279,6 @@ async function route(request: Request, env: Env): Promise<Response> {
   // Static files (fonts, client JS, service worker) are served by the
   // Workers Static Assets layer before this handler runs in production.
   const uiResponse = await handleUiRequest(request, buildApiDeps(env));
-  if (uiResponse) return uiResponse;
+  if (uiResponse) return withAeoHtmlHeaders(request, uiResponse);
   return new Response("Not found", { status: 404 });
 }

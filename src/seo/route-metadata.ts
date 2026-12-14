@@ -58,7 +58,7 @@ export const RATIONALE_CODES = [
 ] as const;
 export type RationaleCode = (typeof RATIONALE_CODES)[number];
 
-export type JsonLdKind = "website" | "breadcrumb";
+export type JsonLdKind = "website" | "webapp" | "organization" | "faq" | "breadcrumb";
 
 export interface RouteSeoEntry {
   /** Exact path, or a one-segment pattern like "/item/:slug". */
@@ -79,7 +79,7 @@ export const ROUTE_SEO: readonly RouteSeoEntry[] = [
       detail: "Static homepage: what the tool does, identical for every visitor; no session data renders.",
     },
     breadcrumbLabel: null,
-    jsonLd: ["website"],
+    jsonLd: ["website", "webapp", "organization", "faq"],
   },
   {
     pattern: "/intake",
@@ -99,7 +99,7 @@ export const ROUTE_SEO: readonly RouteSeoEntry[] = [
       detail: "How the math works — genuine information gain, sourced from the engines' own constants.",
     },
     breadcrumbLabel: COMMON.navMethodology,
-    jsonLd: ["breadcrumb"],
+    jsonLd: ["breadcrumb", "webapp", "organization"],
   },
   {
     pattern: "/privacy",
@@ -109,7 +109,7 @@ export const ROUTE_SEO: readonly RouteSeoEntry[] = [
       detail: "The privacy policy and its operator: static, the same for every visitor, and linked from every page's footer.",
     },
     breadcrumbLabel: COMMON.navPrivacy,
-    jsonLd: ["breadcrumb"],
+    jsonLd: ["breadcrumb", "organization"],
   },
   {
     pattern: "/terms",
@@ -119,7 +119,7 @@ export const ROUTE_SEO: readonly RouteSeoEntry[] = [
       detail: "The terms of use and their operator: static, the same for every visitor, and linked from every page's footer.",
     },
     breadcrumbLabel: COMMON.navTerms,
-    jsonLd: ["breadcrumb"],
+    jsonLd: ["breadcrumb", "organization"],
   },
   {
     pattern: "/capsule",

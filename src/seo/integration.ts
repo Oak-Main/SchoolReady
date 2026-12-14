@@ -13,7 +13,14 @@ import { canonicalOrigin } from "./config";
 import type { RequestSeoContext, RobotsDirective, RouteSeoEntry } from "./route-metadata";
 import { resolveRobots } from "./route-metadata";
 import { generateRobotsTxt, generateSitemapXml } from "./sitemap";
-import { breadcrumbJsonLd, serializeJsonLd, webSiteJsonLd } from "./structured-data";
+import {
+  breadcrumbJsonLd,
+  faqPageJsonLd,
+  organizationJsonLd,
+  serializeJsonLd,
+  webApplicationJsonLd,
+  webSiteJsonLd,
+} from "./structured-data";
 
 /** Structurally satisfies SeoHead in src/ui/components/chrome.ts. */
 export interface ResolvedSeo {
@@ -26,6 +33,9 @@ function jsonLdFor(entry: RouteSeoEntry): string[] {
   const blocks: string[] = [];
   for (const kind of entry.jsonLd) {
     if (kind === "website") blocks.push(serializeJsonLd(webSiteJsonLd()));
+    if (kind === "webapp") blocks.push(serializeJsonLd(webApplicationJsonLd()));
+    if (kind === "organization") blocks.push(serializeJsonLd(organizationJsonLd()));
+    if (kind === "faq") blocks.push(serializeJsonLd(faqPageJsonLd()));
     if (kind === "breadcrumb" && entry.breadcrumbLabel !== null) {
       blocks.push(
         serializeJsonLd(

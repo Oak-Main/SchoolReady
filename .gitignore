@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-aeo/
 .wrangler/
 coverage/
 # Phase 11 accessibility tooling artifacts (generated per run)

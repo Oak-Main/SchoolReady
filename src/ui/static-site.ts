@@ -29,7 +29,8 @@ export interface StaticPage {
 const seoFor = (path: string) =>
   resolveSeoForPath(path, { method: "GET", hasSession: false });
 
-export function staticPages(): StaticPage[] {
+/** Public informational routes eligible for AEO Markdown mirrors (excludes intake/upload/session forms). */
+export function aeoPublicPages(): StaticPage[] {
   const options = (path: string) => ({ fixtureMode: true, seo: seoFor(path) });
   return [
     { path: "index.html", html: renderDocument(renderHome(), options("/")) },
@@ -39,6 +40,13 @@ export function staticPages(): StaticPage[] {
     },
     { path: "privacy/index.html", html: renderDocument(renderPrivacyPage(), options("/privacy")) },
     { path: "terms/index.html", html: renderDocument(renderTermsPage(), options("/terms")) },
+  ];
+}
+
+export function staticPages(): StaticPage[] {
+  const options = (path: string) => ({ fixtureMode: true, seo: seoFor(path) });
+  return [
+    ...aeoPublicPages(),
     {
       path: "intake/index.html",
       html: renderDocument(renderIntake({ kind: "form", tab: "paste" }), options("/intake")),
