@@ -56,8 +56,10 @@ export const CRITICAL_SECTION_KINDS: readonly SectionKind[] = [
 export interface PageSection {
   kind: SectionKind;
   body: Html;
-  /** Optional wrapper id (skip links, tests). */
+  /** Optional wrapper id (skip links, tests, CITABLE permanent slugs). */
   id?: string;
+  /** Marks an interactive-only form section so CITABLE prose checks skip form prompts. */
+  aeoInteractive?: boolean;
 }
 
 export class SlotPlacementError extends Error {

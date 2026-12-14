@@ -65,6 +65,10 @@ export interface Screen {
   container: ContainerName;
   sections: readonly PageSection[];
   bodyClass?: string;
+  /** Permanent slug for public CITABLE <article> landmark wrapper. */
+  articleId?: string;
+  /** Optional <header> (H1, freshness stamp, BLUF, Key Facts) inside <article>. */
+  articleHeader?: Html;
 }
 
 function navLink(item: { key: NavKey; href: string; label: string }, active: NavKey | null): Html {
@@ -113,7 +117,9 @@ export function renderSections(sections: readonly PageSection[]): Html {
   return joinHtml(
     sections.map(
       (s) =>
-        html`<section class="page-section section-${s.kind}"${s.id ? html` id="${s.id}"` : null}>${s.body}</section>`,
+        html`<section class="page-section section-${s.kind}"${s.id ? html` id="${s.id}"` : null}${
+          s.aeoInteractive ? html` data-aeo-interactive="true"` : null
+        }>${s.body}</section>`,
     ),
   );
 }
@@ -187,7 +193,11 @@ ${offlineBanner()}
 ${fixtureRibbon(options.fixtureMode)}
 ${header(screen.activeNav)}
 <main id="main" class="page container-${screen.container}">
-${renderSections(screen.sections)}
+${
+  screen.articleId
+    ? html`<article id="${screen.articleId}">${screen.articleHeader ?? null}${renderSections(screen.sections)}</article>`
+    : renderSections(screen.sections)
+}
 </main>
 ${footer(screen.activeNav)}
 ${analyticsConsent(measurementId)}
