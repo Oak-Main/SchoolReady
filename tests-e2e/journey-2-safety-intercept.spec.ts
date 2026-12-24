@@ -225,36 +225,15 @@ test.describe("journey 2 — recalled product on the list", () => {
     await shot(page, "basket-recall-mobile");
   });
 
-  test("safety center intercept: the same recall renders alert-first above the check form", async ({
-    page,
-  }) => {
+  test("safety page: gives no answer for a UPC while the recall source is off", async ({ page }) => {
+    // Sample recalls must never clear or flag a real product. The answer
+    // states themselves are covered as snapshots in tests-a11y.
     await page.setViewportSize(MOBILE_VIEWPORT);
     await gotoStable(page, `${B}/safety?upc=${recalledUpc}`);
-    const banner = page.locator(".banner-recall[role='alert']").first();
-    await expect(banner).toBeVisible();
-    await expect(banner).toContainText("1 recall match for this UPC");
-    await expect(banner).toContainText(recallTitle);
-    const bannerTop = await topOf(page, ".banner-recall");
-    expect(bannerTop).toBeLessThan(
-      await topOf(page, 'form[aria-label="Check a product\'s UPC"]'),
-    );
-    // Every recall match links to the official notice with provenance shown.
-    await expect(banner.locator(".provenance-line").first()).toBeVisible();
-    // [P12-3 regression] The recall entry nested in the banner is READABLE:
-    // its card text renders in ink on the white card, never white-on-white
-    // (the defect this phase found on the intercept and fixed in styles.ts).
-    const colors = await page.evaluate(() => {
-      const card = document.querySelector(".banner-recall .card");
-      const h3 = card?.querySelector("h3");
-      if (!card || !h3) return null;
-      return {
-        cardBg: window.getComputedStyle(card).backgroundColor,
-        text: window.getComputedStyle(h3).color,
-      };
-    });
-    expect(colors).not.toBeNull();
-    expect(colors!.text).not.toBe(colors!.cardBg);
-    expect(colors!.text).not.toBe("rgb(255, 255, 255)");
-    await shot(page, "safety-intercept-mobile");
+    await expect(page.locator('main a[href="https://www.cpsc.gov/Recalls"]')).toBeVisible();
+    await expect(page.locator(".banner-recall")).toHaveCount(0);
+    await expect(page.locator("#upc")).toHaveCount(0);
+    await expect(page.locator("main")).not.toContainText(recallTitle);
+    await expect(page.locator("main")).not.toContainText("No recall match");
   });
 });

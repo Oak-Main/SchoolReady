@@ -19,6 +19,8 @@ import type {
   ChecklistData,
   EntitlementsData,
   MergeData,
+  RecallCheckData,
+  RecallEntry,
   TrendData,
 } from "../src/api/contracts";
 import { renderDocument } from "../src/ui/components/chrome";
@@ -28,6 +30,7 @@ import { renderChecklist } from "../src/ui/screens/checklist";
 import { renderBasket } from "../src/ui/screens/basket";
 import { renderTrends } from "../src/ui/screens/trends";
 import { renderStatus } from "../src/ui/screens/status";
+import { renderSafety } from "../src/ui/screens/safety";
 import { renderAccount } from "../src/ui/screens/account";
 import { badgeFor, BADGE_KINDS } from "../src/ui/components/badges";
 import { recallBanner, restrictionBanner, correctionBanner } from "../src/ui/components/banners";
@@ -290,6 +293,39 @@ function componentGallery(): Screen {
   };
 }
 
+const recallEntry: RecallEntry = {
+  recall: {
+    id: "recall:a11y:1",
+    provenanceId: PROV.id,
+    cpscRecallId: "FIXTURE-1",
+    recallNumber: "FX-26-101",
+    recallDate: "2026-07-01",
+    lastPublishDate: null,
+    title: "Sample craft kit recalled (synthetic test entry)",
+    description: "Synthetic recall used only in tests.",
+    cpscUrl: "https://www.cpsc.gov/Recalls",
+    hazardDescription: "Sample hazard",
+    remedyDescription: "Refund",
+    unitsAffected: null,
+    isSynthetic: true,
+    createdAt: "2026-07-01T00:00:00Z",
+  },
+  products: [],
+  provenanceIds: [PROV.id],
+};
+
+function safetyEnvelope(matches: RecallEntry[]) {
+  const check: RecallCheckData = {
+    upc: "00000000",
+    matches,
+    decision: { action: "render", findings: [] },
+  };
+  return envelope(
+    { recalls: envelope({ recalls: [recallEntry] }, provs), check: envelope(check, provs) },
+    provs,
+  );
+}
+
 const doc = (screen: Screen): string => renderDocument(screen, { fixtureMode: true });
 
 export interface SnapshotPage {
@@ -446,6 +482,21 @@ export function snapshotPages(): SnapshotPage[] {
         ),
       }),
     ),
+  );
+
+  // The recall checker is off on the live site until the CPSC source is on
+  // (src/ui/server.ts loadSafety), so its answer states are kept covered here.
+  add(
+    "safety-recalled",
+    "safety",
+    "recalled UPC (banner above the form)",
+    doc(renderSafety({ kind: "ready", envelope: safetyEnvelope([recallEntry]) })),
+  );
+  add(
+    "safety-no-match",
+    "safety",
+    "no match",
+    doc(renderSafety({ kind: "ready", envelope: safetyEnvelope([]) })),
   );
 
   add(

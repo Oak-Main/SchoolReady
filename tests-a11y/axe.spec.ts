@@ -35,7 +35,7 @@ const EMPTY_STATE_PAGES = [
   ["household (empty)", "/household"],
   ["capsule form", "/capsule"],
   ["trends (empty)", "/trends"],
-  ["safety center (fixture recalls)", "/safety"],
+  ["safety center (recall source off)", "/safety"],
   ["budget (empty)", "/budget"],
   ["deals (no session)", "/deals"],
   ["account (no alerts)", "/account"],
@@ -70,16 +70,13 @@ test.describe("axe: journey-driven states (live wrangler dev)", () => {
     await expectNoBlockingViolations(page, "intake review (paste)");
   });
 
-  test("safety intercept: recalled UPC renders the alert banner first", async ({ page }) => {
-    await page.goto("/safety?upc=FIXTURE-UPC-0007");
-    await expect(page.locator(".banner-recall[role='alert']").first()).toBeVisible();
-    await expectNoBlockingViolations(page, "safety intercept (recalled UPC)");
-  });
-
-  test("safety check: no-match state", async ({ page }) => {
+  // The recalled and no-match states run below as snapshots.
+  test("safety: a UPC gets no answer while the recall source is off", async ({ page }) => {
     await page.goto("/safety?upc=00000000");
-    await expect(page.getByText("No recall match for this UPC")).toBeVisible();
-    await expectNoBlockingViolations(page, "safety check (no match)");
+    await expect(page.locator('main a[href="https://www.cpsc.gov/Recalls"]')).toBeVisible();
+    await expect(page.getByText("No recall match for this UPC")).toHaveCount(0);
+    await expect(page.locator(".banner-recall")).toHaveCount(0);
+    await expectNoBlockingViolations(page, "safety (recall source off)");
   });
 
   test("capsule results (uniform dress code on)", async ({ page }) => {
@@ -120,7 +117,7 @@ test.describe("axe: journey-driven states (live wrangler dev)", () => {
     test("account with an alert subscription", async ({ page }) => {
       await addManualList(page, { quantity: "3", memberValue: "1" });
       await page.goto("/account");
-      await page.locator("#alert-kind").selectOption("recall");
+      await page.locator("#alert-kind").selectOption("deadline");
       await page.locator('form[action="/account/alerts"] button[type="submit"]').click();
       await page.waitForURL("**/account");
       await expectNoBlockingViolations(page, "account (alert subscribed)");

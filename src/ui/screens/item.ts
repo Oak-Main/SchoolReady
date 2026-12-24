@@ -66,7 +66,7 @@ export function renderItem(state: ItemScreenState, productSlug: string): Screen 
     } else {
       out.push({
         kind: "safety_warning",
-        body: html`<h2>${ITEM.recallTitle}</h2><p>${ITEM.recallNoUpc}</p><p><a href="/safety">${ITEM.recallCheckLink}</a></p>`,
+        body: html`<h2>${ITEM.recallTitle}</h2><p>${ITEM.recallNoUpc}</p><p><a href="${SAFETY.officialUrl}">${ITEM.recallCheckLink}</a></p>`,
       });
     }
 

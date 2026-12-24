@@ -108,7 +108,7 @@ test.describe("error identification (WCAG 3.3.1)", () => {
   test("client-side constraints are native + programmatic (required/pattern present)", async ({
     page,
   }) => {
-    await page.goto("/safety");
+    await gotoSnapshot(page, snapshotPages().find((s) => s.id === "safety-no-match")!);
     await expect(page.locator("#upc")).toHaveAttribute("required", "");
     await expect(page.locator("#upc")).toHaveAttribute("pattern", "[0-9]{8,14}");
     await expect(page.locator("#upc")).toHaveAttribute("aria-describedby", "upc-hint");
@@ -191,7 +191,7 @@ test.describe("no information by color alone (direction §2/§6 contract)", () =
   });
 
   test("safety banners are role=alert with icon + text, live", async ({ page }) => {
-    await page.goto("/safety?upc=FIXTURE-UPC-0007");
+    await gotoSnapshot(page, snapshotPages().find((s) => s.id === "safety-recalled")!);
     const banner = page.locator(".banner-recall[role='alert']").first();
     await expect(banner).toBeVisible();
     expect(await banner.locator("svg[aria-hidden='true']").count()).toBeGreaterThan(0);

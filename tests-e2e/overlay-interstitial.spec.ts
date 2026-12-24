@@ -73,7 +73,6 @@ const AUDITED_PATHS = [
   "/plan/checklist?mode=store",
   "/capsule",
   "/safety",
-  "/safety?upc=FIXTURE-UPC-0007", // fixture recall match — the intercept state
   "/budget",
   "/deals",
   "/trends",

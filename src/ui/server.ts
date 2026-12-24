@@ -59,7 +59,7 @@ import { renderTrends } from "./screens/trends";
 import { renderItem } from "./screens/item";
 import type { ItemDetailData } from "./screens/item";
 import { renderSafety } from "./screens/safety";
-import type { SafetyData } from "./screens/safety";
+import type { SafetyData, SafetyScreenState } from "./screens/safety";
 import { renderBudget } from "./screens/budget";
 import type { BudgetData } from "./screens/budget";
 import { renderDeals } from "./screens/deals";
@@ -303,7 +303,8 @@ async function loadItem(session: ApiSession, slug: string): Promise<ScreenState<
   return { kind: "ready", envelope: composite(data, parts) };
 }
 
-async function loadSafety(session: ApiSession, upc: string | null): Promise<ScreenState<SafetyData>> {
+async function loadSafety(session: ApiSession, upc: string | null): Promise<SafetyScreenState> {
+  if (!session.deps.flags.liveSources.cpsc_recalls) return { kind: "unavailable" };
   const recalls = await callApi<RecallsData>(session, "GET", "/api/recalls");
   if (!recalls.body.ok) return stateFromResponse(recalls.body);
   let check: ApiOk<RecallCheckData> | null = null;
@@ -465,7 +466,10 @@ export async function handleUiRequest(request: Request, deps: ApiDeps): Promise<
         // [Monetization — Phase 9] fixtureMode drives the Season Pass
         // checkout entry point's honest availability copy.
         return htmlResponse(
-          renderAccount(await loadAccount(session), { fixtureMode: deps.flags.fixtureMode }),
+          renderAccount(await loadAccount(session), {
+            fixtureMode: deps.flags.fixtureMode,
+            recallsLive: deps.flags.liveSources.cpsc_recalls,
+          }),
           session,
         );
       case "/admin/status": {
@@ -619,7 +623,10 @@ export async function handleUiRequest(request: Request, deps: ApiDeps): Promise<
           return redirect(session, "/account");
         }
         return htmlResponse(
-          renderAccount(failureState(response.body), { fixtureMode: deps.flags.fixtureMode }),
+          renderAccount(failureState(response.body), {
+            fixtureMode: deps.flags.fixtureMode,
+            recallsLive: deps.flags.liveSources.cpsc_recalls,
+          }),
           session,
         );
       }
@@ -633,7 +640,10 @@ export async function handleUiRequest(request: Request, deps: ApiDeps): Promise<
         });
         if (response.body.ok) return redirect(session, "/account");
         return htmlResponse(
-          renderAccount(failureState(response.body), { fixtureMode: deps.flags.fixtureMode }),
+          renderAccount(failureState(response.body), {
+            fixtureMode: deps.flags.fixtureMode,
+            recallsLive: deps.flags.liveSources.cpsc_recalls,
+          }),
           session,
         );
       }

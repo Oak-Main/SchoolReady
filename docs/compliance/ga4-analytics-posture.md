@@ -41,6 +41,22 @@ days, and do not renew on every page view. Revoking consent sends a denied
 consent update and expires cookies with that prefix. The preference itself is
 stored locally in the browser and can be changed through the footer control.
 
+## Tags added outside this repository
+
+Two Cloudflare zone features can add analytics to every page without a code
+change, so the tests above cannot see them:
+
+- **Zaraz.** It was set to send a GA4 page view on every page load with no
+  consent rule, against the boundary above. On 2026-12-24 its GA4 tool and its
+  automatic script were switched off. Keep both off; the opt-in controller in
+  this repository is the only permitted Google Analytics path.
+- **Cloudflare Web Analytics.** It stays on, runs on every page without
+  cookies, and is not covered by the analytics choice. The privacy policy
+  names it.
+
+After any change to the zone, load `/` and `/plan` in a fresh browser and
+confirm there is no request to Zaraz (`/cdn-cgi/zaraz/`) or Google.
+
 ## Advertising boundary
 
 These values remain denied or disabled even after analytics consent:
