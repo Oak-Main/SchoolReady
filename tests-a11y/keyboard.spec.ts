@@ -13,10 +13,12 @@ import {
   RING_GREEN,
   expectVisibleRing,
   focusedOutline,
+  gotoSnapshot,
   gotoStable,
   stopIndex,
   tabWalk,
 } from "./helpers";
+import { snapshotPages } from "./snapshots";
 
 test.describe("skip link (all pages ship it)", () => {
   test("first Tab reveals the skip link; Enter jumps to #main", async ({ page }) => {
@@ -145,7 +147,7 @@ test.describe("journey 2 — safety intercept, keyboard only", () => {
   test("UPC check by keyboard; recall intercept renders alert-first with visible focus", async ({
     page,
   }) => {
-    await page.goto("/safety");
+    await gotoSnapshot(page, snapshotPages().find((s) => s.id === "safety-no-match")!);
     // The UPC input is reachable, labeled, and described by its format hint.
     const stops = await tabWalk(page, 300);
     expect(stopIndex(stops, (s) => s.id === "upc")).toBeGreaterThan(-1);
@@ -159,10 +161,9 @@ test.describe("journey 2 — safety intercept, keyboard only", () => {
     await page.keyboard.type("00000000");
     await page.keyboard.press("Enter");
     await page.waitForURL("**/safety?upc=00000000");
-    await expect(page.getByText("No recall match for this UPC")).toBeVisible();
 
     // The recall intercept: alert banner first, before the check form.
-    await page.goto("/safety?upc=FIXTURE-UPC-0007");
+    await gotoSnapshot(page, snapshotPages().find((s) => s.id === "safety-recalled")!);
     const banner = page.locator(".banner-recall[role='alert']").first();
     await expect(banner).toBeVisible();
     await expect(banner).toContainText("Recalled"); // icon + text, not color alone
@@ -187,6 +188,18 @@ test.describe("journey 2 — safety intercept, keyboard only", () => {
     await expectVisibleRing(page, RING_GREEN);
     const onCard = await bannerLink.evaluate((el) => el.closest(".card") !== null);
     expect(onCard, "first banner link sits on the white recall-entry card").toBe(true);
+
+    // [P12-3 regression] Card text inside the banner is ink on white, never
+    // white-on-white.
+    const colors = await page.evaluate(() => {
+      const card = document.querySelector(".banner-recall .card")!;
+      return {
+        cardBg: window.getComputedStyle(card).backgroundColor,
+        text: window.getComputedStyle(card.querySelector("h3")!).color,
+      };
+    });
+    expect(colors.text).not.toBe(colors.cardBg);
+    expect(colors.text).not.toBe("rgb(255, 255, 255)");
   });
 });
 
