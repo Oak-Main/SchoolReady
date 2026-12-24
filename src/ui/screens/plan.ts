@@ -15,6 +15,7 @@ import { getLexiconEntry } from "../../parsing/lexicon";
 import type { Html } from "../html";
 import { html, joinHtml } from "../html";
 import type { Screen } from "../components/chrome";
+import { deviceItemsPointer } from "../components/device-items";
 import { linkButton } from "../components/forms";
 import { requiredBadge, optionalBadge } from "../components/badges";
 import { netRequiredStack } from "../components/ledger";
@@ -91,7 +92,7 @@ export function renderPlan(state: PlanScreenState): Screen {
       return [
         {
           kind: "content" as const,
-          body: html`<p class="lead">${PLAN.empty}</p>${linkButton({ label: PLAN.emptyCta, href: "/intake", icon: "clipboard-paste" })}`,
+          body: html`<p class="lead">${PLAN.empty}</p>${linkButton({ label: PLAN.emptyCta, href: "/intake", icon: "clipboard-paste" })}${deviceItemsPointer()}`,
         },
       ];
     }
@@ -114,7 +115,7 @@ export function renderPlan(state: PlanScreenState): Screen {
     return [
       {
         kind: "required_items" as const,
-        body: html`${envelopeChrome(envelope)}<ol class="list-rows">${rows}</ol>`,
+        body: html`${envelopeChrome(envelope)}<ol class="list-rows">${rows}</ol>${deviceItemsPointer()}`,
       },
       {
         kind: "required_items" as const,

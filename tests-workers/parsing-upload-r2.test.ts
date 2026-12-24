@@ -165,8 +165,14 @@ describe("zero-PII upload cycle on workerd (SS1.7) — R2 and D1 scanned", () =>
       },
     });
     expect(confirm.status).toBe(201);
-    // The three resolvable items persisted, hard constraints intact.
-    expect(confirm.body.data.requirements).toHaveLength(3);
+    // The resolvable items persisted, hard constraints intact.
+    expect(confirm.body.data.requirements.map((r: { productTypeSlug: string }) => r.productTypeSlug).sort()).toEqual([
+      "binder",
+      "earbuds",
+      "gym-clothes",
+      "gym-shoes",
+      "no2-pencil",
+    ]);
     const persistedEarbuds = confirm.body.data.requirements.find(
       (r: { productTypeSlug: string }) => r.productTypeSlug === "earbuds",
     );

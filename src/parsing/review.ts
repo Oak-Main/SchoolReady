@@ -11,6 +11,7 @@ import type {
   PiiRedactionReport,
   ReviewItem,
   ReviewPayload,
+  SkippedLine,
 } from "./types";
 import { PARSER_TRANSFORM_VERSION } from "./types";
 
@@ -22,6 +23,7 @@ export function buildReviewPayload(args: {
   items: readonly ParsedItem[];
   redaction: PiiRedactionReport;
   skippedLineCount: number;
+  skippedLines: readonly SkippedLine[];
   parsedAt: IsoTimestamp;
   parserVersion?: string;
 }): ReviewPayload {
@@ -29,6 +31,8 @@ export function buildReviewPayload(args: {
     lineNumber: item.lineNumber,
     originalText: item.originalText,
     proposed: item.draft.productTypeSlug === null ? null : item.draft,
+    pendingChoice:
+      item.draft.productTypeSlug === null && item.productCandidates.length > 0 ? item.draft : null,
     interpretation: renderRequirementText(item.draft),
     fieldConfidences: item.fieldConfidences,
     productCandidates: item.productCandidates,
@@ -46,6 +50,7 @@ export function buildReviewPayload(args: {
     items,
     itemsNeedingReview: items.filter((i) => i.needsReview).length,
     skippedLineCount: args.skippedLineCount,
+    skippedLines: args.skippedLines,
     overallConfidence:
       confidences.length === 0 ? 0 : round2(Math.min(...confidences)),
   };

@@ -202,6 +202,7 @@ ${
 ${footer(screen.activeNav)}
 ${analyticsConsent(measurementId)}
 <script src="/assets/app.js" defer></script>
+<script src="/assets/list-extras.js" defer></script>
 <script src="/assets/analytics.js" defer></script>
 </body>
 </html>`;

@@ -169,9 +169,16 @@ describe("zero-PII paste cycle (same boundary, no buffer)", () => {
     scan("paste outcome", JSON.stringify(outcome));
     scan("paste log output", JSON.stringify(logEvents));
     // Redacted PII-only lines become skipped noise, never items: only the
-    // three real list lines survive as items.
-    expect(outcome.items.length).toBe(3);
-    expect(outcome.review.skippedLineCount).toBe(8);
+    // three supplies and the two clothing lines survive as items, and the
+    // clothing lines carry no size.
+    expect(outcome.items.map((i) => i.draft.productTypeSlug)).toEqual([
+      "gym-shoes",
+      "gym-clothes",
+      "no2-pencil",
+      "binder",
+      "earbuds",
+    ]);
+    expect(outcome.review.skippedLineCount).toBe(6);
   });
 
   it("review originalText shows redaction tokens in place of values", () => {

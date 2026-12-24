@@ -114,6 +114,16 @@ test.describe("axe: journey-driven states (live wrangler dev)", () => {
       }
     });
 
+    test("checklist with lines kept only in this browser", async ({ page }) => {
+      await page.goto("/intake");
+      await page.locator("#paste-text").fill("2 yoga mats\n1 recorder");
+      await page.locator('form[action="/intake/paste"] button[type="submit"]').click();
+      await page.locator("#confirm-submit").click();
+      await page.waitForURL("**/plan/checklist");
+      await expect(page.locator("[data-device-items] .check-row")).toHaveCount(2);
+      await expectNoBlockingViolations(page, "checklist (browser-only lines)");
+    });
+
     test("account with an alert subscription", async ({ page }) => {
       await addManualList(page, { quantity: "3", memberValue: "1" });
       await page.goto("/account");
