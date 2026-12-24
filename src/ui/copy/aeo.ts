@@ -8,7 +8,7 @@
  * claims, and honest fixture-mode validation beta posture throughout.
  */
 
-export const AEO_LAST_UPDATED = "2026-12-14";
+export const AEO_LAST_UPDATED = "2026-12-24";
 
 export interface KeyFactItem {
   readonly text: string;
@@ -30,9 +30,9 @@ export interface FaqItem {
 
 export const HOME_AEO = {
   articleId: "k8-back-to-school-planner",
-  changelog: "Public CITABLE K-8 planning overview and fixture-mode beta safeguards.",
+  changelog: "Recall checking removed until real CPSC data is connected.",
   bluf: (brandName: string, brandDomain: string): string =>
-    `${brandName} (${brandDomain}) is a free, anonymous-first U.S. K-8 back-to-school planning utility that turns a school supply list into a verified, deduplicated, budgeted shopping plan across retailers. Parents paste, type, or upload a supply list without creating an account, subtract usable items already at home, compare landed basket trade-offs with state sales-tax-holiday estimates, filter products through an evidence-graded worth-it layer, and check items against CPSC recall data. This release runs as a fixture-mode validation beta using labeled synthetic data until live feeds are licensed.`,
+    `${brandName} (${brandDomain}) is a free, anonymous-first U.S. K-8 back-to-school planning utility that turns a school supply list into a verified, deduplicated, budgeted shopping plan across retailers. Parents paste, type, or upload a supply list without creating an account, subtract usable items already at home, compare landed basket trade-offs with state sales-tax-holiday estimates, and filter products through an evidence-graded worth-it layer. Product recalls are not checked here yet, so search CPSC.gov for those. This release runs as a fixture-mode validation beta using labeled synthetic data until live feeds are licensed.`,
   keyFactsTitle: "Key facts",
   keyFacts: [
     {
@@ -46,7 +46,7 @@ export const HOME_AEO = {
       linkLabel: "How the math works",
     },
     {
-      text: "CPSC recall screening: products match U.S. Consumer Product Safety Commission recall data by UPC, excluding recalled offers before basket math and rendering safety warnings above all commercial units.",
+      text: "No recall checking yet: this beta holds no real U.S. Consumer Product Safety Commission data, so search CPSC.gov directly before relying on any product.",
       linkHref: "/safety",
       linkLabel: "Recalls and safety",
     },
@@ -59,13 +59,13 @@ export const HOME_AEO = {
   stepsSectionId: "how-anonymous-list-planning-works",
   stepsHeading: "How anonymous K-8 list planning works",
   stepsLead: (brandName: string): string =>
-    `${brandName} breaks U.S. K-8 supply shopping into three verifiable steps so parents can audit every item count, store total, and recall warning before buying. First, the list parser proposes structured requirements from pasted text, manual entry, or an ephemeral upload and waits for human confirmation. Next, sibling lists merge and subtract usable household inventory using written arithmetic. Finally, the basket comparator returns undominated multi-retailer trade-offs instead of hiding assumptions behind one store.`,
+    `${brandName} breaks U.S. K-8 supply shopping into three verifiable steps so parents can audit every item count and store total before buying. First, the list parser proposes structured requirements from pasted text, manual entry, or an ephemeral upload and waits for human confirmation. Next, sibling lists merge and subtract usable household inventory using written arithmetic. Finally, the basket comparator returns undominated multi-retailer trade-offs instead of hiding assumptions behind one store.`,
   capabilitiesSectionId: "k8-supply-planning-and-cpsc-safety-checks",
-  capabilitiesHeading: "K-8 supply planning capabilities and CPSC safety checks",
+  capabilitiesHeading: "K-8 supply planning capabilities",
   capabilitiesLead: (brandName: string, brandDomain: string): string =>
-    `${brandName} (${brandDomain}) delivers five anonymous-first K-8 planning capabilities without child accounts, scraped school-list repositories, or commission-influenced rankings. Families normalize pasted or typed supply lists into controlled vocabularies, merge multi-child requirements minus existing household inventory, compare multi-retailer landed baskets including pack-size conversion, state sales-tax-holiday eligibility, shipping, and stop counts, evaluate products with an evidence-graded worth-it filter requiring at least 3 independent organic signal families, and screen barcodes against CPSC recalls. All pricing, tax calendars, and signals currently run in fixture-mode validation beta.`,
+    `${brandName} (${brandDomain}) delivers four anonymous-first K-8 planning capabilities without child accounts, scraped school-list repositories, or commission-influenced rankings. Families normalize pasted or typed supply lists into controlled vocabularies, merge multi-child requirements minus existing household inventory, compare multi-retailer landed baskets including pack-size conversion, state sales-tax-holiday eligibility, shipping, and stop counts, and evaluate products with an evidence-graded worth-it filter requiring at least 3 independent organic signal families. All pricing, tax calendars, and signals currently run in fixture-mode validation beta.`,
   capabilitiesCaption:
-    "Five core anonymous-first K-8 planning capabilities, privacy guardrails, and fixture-mode beta posture",
+    "Four core anonymous-first K-8 planning capabilities, privacy guardrails, and fixture-mode beta posture",
   capabilitiesColumns: [
     "Capability",
     "What it computes",
@@ -105,20 +105,12 @@ export const HOME_AEO = {
         "Requires at least 3 independent organic signal families before trending; defaults to not enough evidence.",
       betaPosture: "Labeled synthetic trend signals; all live feeds flag-off.",
     },
-    {
-      capability: "CPSC recall safety check",
-      computes:
-        "Matches product UPC barcodes against U.S. Consumer Product Safety Commission recall records and checks deadline feasibility.",
-      guardrail:
-        "Excludes recalled offers before basket optimization and renders safety warnings above all commercial units.",
-      betaPosture: "Labeled fixture CPSC recall feed; verify live notices on CPSC.gov.",
-    },
   ] as readonly CapabilityRow[],
   whenToUseSectionId: "when-to-use-back-to-academy",
   whenToUseHeading: (brandName: string): string =>
     `When to use ${brandName} and when to check official portals`,
   whenToUseLead: (brandName: string, brandDomain: string): string =>
-    `Use ${brandName} (${brandDomain}) if you are a parent or caregiver of U.S. K-8 students who wants to turn supply handouts into a deduplicated, account-free shopping plan with transparent landed-cost math, clothing capsule ranges, and CPSC recall checks. Check your school district portal directly for official teacher supply lists and dress-code rules, and check CPSC.gov directly for emergency recall notices if you need live district handouts, enacted state sales-tax-holiday statutes, or authoritative federal safety alerts.`,
+    `Use ${brandName} (${brandDomain}) if you are a parent or caregiver of U.S. K-8 students who wants to turn supply handouts into a deduplicated, account-free shopping plan with transparent landed-cost math and clothing capsule ranges. Check your school district portal directly for official teacher supply lists and dress-code rules, and check CPSC.gov directly for every product recall if you need live district handouts, enacted state sales-tax-holiday statutes, or authoritative federal safety alerts.`,
   whenToUsePoints: (brandName: string): readonly string[] => [
     `Use ${brandName} for anonymous multi-child supply merging, existing-inventory subtraction, Pareto landed-cost comparisons, clothing capsule planning, and transparent fixture-beta evaluation without creating an account.`,
     "Check your school district portal directly for official teacher supply lists and uniform policies, your state revenue department for enacted sales-tax-holiday dates, and CPSC.gov directly for active emergency product recalls.",
@@ -126,7 +118,7 @@ export const HOME_AEO = {
   faqSectionId: "frequently-asked-questions",
   faqHeading: "Frequently asked questions",
   faqLead: (brandName: string): string =>
-    `Parents and caregivers often ask how ${brandName} protects family privacy, handles fixture-mode validation beta data, and screens classroom supplies for recalls. The answers below summarize the exact rules enforced in automated tests across parsing, net-required math, multi-retailer comparisons, and CPSC recall matching, and match the structured FAQ metadata published on this page.`,
+    `Parents and caregivers often ask how ${brandName} protects family privacy, handles fixture-mode validation beta data, and treats product recalls. The answers below summarize the exact rules enforced in automated tests across parsing, net-required math, and multi-retailer comparisons, and match the structured FAQ metadata published on this page.`,
   faqItems: (brandName: string, brandDomain: string): readonly FaqItem[] => [
     {
       question:
@@ -139,9 +131,9 @@ export const HOME_AEO = {
     },
     {
       question:
-        "How do CPSC recall checks and the evidence-graded worth-it filter protect families?",
+        "Does this site check school products for recalls?",
       answer:
-        "Products are matched against U.S. Consumer Product Safety Commission recall records by UPC, recalled offers are removed before basket math begins, and safety warnings always render above commercial content. The worth-it layer defaults to not enough evidence unless at least 3 of 5 independent organic signal families pass minimum thresholds, and commissions never influence rankings.",
+        "No. This beta is not connected to U.S. Consumer Product Safety Commission recall data, so it cannot tell you whether a product has been recalled. Search the official notices on CPSC.gov by product or brand name. The separate worth-it layer defaults to not enough evidence unless at least 3 of 5 independent organic signal families pass minimum thresholds, and commissions never influence rankings.",
     },
   ],
 } as const;
@@ -150,7 +142,7 @@ export const METHODOLOGY_AEO = {
   articleId: "how-the-math-works",
   changelog: "Code-derived audit trail for parsing, basket math, trend thresholds, and provenance.",
   bluf: (brandName: string, brandDomain: string, minFamilies: number, totalFamilies: number, provenanceFields: number, downgradeHours: number, suppressDays: number): string =>
-    `${brandName} (${brandDomain}) computes every displayed supply quantity, landed basket total, trend label, and recall status from cited sources or explicit labeled assumptions, enforced by automated tests rather than policy text. Every rendered fact requires a ${provenanceFields}-field provenance record, prices older than ${downgradeHours} hours carry a stale flag and suppress after ${suppressDays} days, trend labels require at least ${minFamilies} of ${totalFamilies} independent organic signal families, and affiliate commissions never enter ranking math.`,
+    `${brandName} (${brandDomain}) computes every displayed supply quantity, landed basket total, and trend label from cited sources or explicit labeled assumptions, enforced by automated tests rather than policy text. Every rendered fact requires a ${provenanceFields}-field provenance record, prices older than ${downgradeHours} hours carry a stale flag and suppress after ${suppressDays} days, trend labels require at least ${minFamilies} of ${totalFamilies} independent organic signal families, and affiliate commissions never enter ranking math.`,
   keyFactsTitle: "Key facts",
   keyFacts: (
     minFamilies: number,
@@ -183,9 +175,9 @@ export const METHODOLOGY_AEO = {
   parsingNetLead: (brandName: string): string =>
     `${brandName} separates list interpretation from storage so unverified guesses never enter a household shopping plan. Every pasted, typed, or uploaded line produces a proposed controlled-vocabulary reading that waits for explicit human confirmation, while multi-child net-required math merges matching variants across numbered child ordinals and subtracts usable items already at home in visible arithmetic.`,
   basketTrendLead: (brandName: string): string =>
-    `Basket comparisons and trend labels on ${brandName} refuse single-score shortcuts that conceal real trade-offs or paid hype. Landed basket math sums pack-converted items, state tax estimates, and shipping per store trip to return every undominated option on the Pareto frontier, while trend labels default to not enough evidence unless independent organic signal families pass and CPSC recall matches leave every basket first.`,
+    `Basket comparisons and trend labels on ${brandName} refuse single-score shortcuts that conceal real trade-offs or paid hype. Landed basket math sums pack-converted items, state tax estimates, and shipping per store trip to return every undominated option on the Pareto frontier, while trend labels default to not enough evidence unless independent organic signal families pass their minimum thresholds.`,
   suppressionLead: (brandName: string, provenanceFields: number): string =>
-    `Suppression beats guessing across every screen of ${brandName}: whenever data is stale, unresolved, unconfirmable, recalled, or conflicting, the interface hides or downgrades the output and prints the exact trigger in place of the fact. Alongside those eight triggers, a render guard enforces a complete ${provenanceFields}-field provenance record on every user-facing fact before markup can render.`,
+    `Suppression beats guessing across every screen of ${brandName}: whenever data is stale, unresolved, unconfirmable, or conflicting, the interface hides or downgrades the output and prints the exact trigger in place of the fact. Alongside those eight triggers, a render guard enforces a complete ${provenanceFields}-field provenance record on every user-facing fact before markup can render.`,
   freshnessLead: (brandName: string, downgradeHours: number, suppressDays: number): string =>
     `Numeric guardrails on ${brandName} are imported directly from the calculation engines so published methodology copy cannot drift from runtime behavior. Price and stock readings downgrade to a stale notice after ${downgradeHours} hours and suppress after ${suppressDays} days, while strict code-level boundaries keep affiliate commissions out of every ranking, match score, and basket optimization path.`,
   thresholdsCaption: "Code-derived verification thresholds enforced across K-8 planning engines",
@@ -194,7 +186,7 @@ export const METHODOLOGY_AEO = {
 export const PRIVACY_AEO = {
   articleId: "privacy-policy",
   bluf: (brandName: string, brandDomain: string, legalEntity: string, uploadMinutes: number): string =>
-    `${brandName} (${brandDomain}), operated by ${legalEntity}, is built as an anonymous-first K-8 planning utility with no user accounts, no child logins, and no saved-plan analytics or indexing. Sessions store only an opaque hashed cookie, confirmed controlled-vocabulary supply items, numbered child ordinals, and optional state-level tax context, while stripping personal details at intake and deleting uploaded files within ${uploadMinutes} minutes.`,
+    `${brandName} (${brandDomain}), operated by ${legalEntity}, is built as an anonymous-first K-8 planning utility with no user accounts, no child logins, no Google Analytics on saved plans, and no search indexing of them. Sessions store only an opaque hashed cookie, confirmed controlled-vocabulary supply items, numbered child ordinals, and optional state-level tax context, while stripping personal details at intake and deleting uploaded files within ${uploadMinutes} minutes.`,
   keyFactsTitle: "Key facts",
   keyFacts: (uploadMinutes: number): readonly KeyFactItem[] => [
     {
@@ -227,7 +219,7 @@ export const PRIVACY_AEO = {
 export const TERMS_AEO = {
   articleId: "terms-of-use",
   bluf: (termsLead: string, brandDomain: string): string =>
-    `${termsLead} ${brandDomain} currently ships as a fixture-mode validation beta built on clearly labeled sample data for U.S. K-8 household planning. Prices, sales-tax-holiday dates, trend labels, and recall checks are informational tools rather than legal, financial, or safety advice, and every official list, tax rule, or CPSC recall should be verified at its primary source.`,
+    `${termsLead} ${brandDomain} currently ships as a fixture-mode validation beta built on clearly labeled sample data for U.S. K-8 household planning. Prices, sales-tax-holiday dates, and trend labels are informational tools rather than legal, financial, or safety advice, and every official list or tax rule should be verified at its primary source. The site does not check product recalls; use CPSC.gov.`,
   keyFactsTitle: "Key facts",
   keyFacts: (governingLaw: string): readonly KeyFactItem[] => [
     {
@@ -236,7 +228,7 @@ export const TERMS_AEO = {
       linkLabel: "Data sources",
     },
     {
-      text: "Informational utility: outputs aid household planning and are not financial, legal, or safety advice; confirm recalls directly on CPSC.gov.",
+      text: "Informational utility: outputs aid household planning and are not financial, legal, or safety advice; recalls are not checked here, so use CPSC.gov.",
       linkHref: "/safety",
       linkLabel: "Recalls and safety",
     },

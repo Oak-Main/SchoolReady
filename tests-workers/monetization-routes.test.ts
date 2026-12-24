@@ -3,7 +3,7 @@
  *
  * Renders EVERY route in the UI server's route table (GET routes, the POST
  * review/result renders, and the 404) over the REAL router, D1, KV, and R2,
- * across representative states: anonymous, seeded session, recall-matched,
+ * across representative states: anonymous, seeded session, recall-source-off,
  * Season-Pass-entitled, and stale-clock. Every captured page goes through
  * src/monetization/route-scan.ts: no ad slot, sponsored unit, upsell, or
  * interstitial between the user and any protected content kind; 100%
@@ -84,7 +84,7 @@ const GET_ROUTES_SESSION = [
   ...GET_ROUTES_ANONYMOUS,
   "/plan/checklist?mode=store",
   "/plan/basket?days=6",
-  "/safety?upc=FIXTURE-UPC-0007", // matches the fixture CPSC recall — recalled state
+  "/safety?upc=FIXTURE-UPC-0007", // a check URL — must stay answer-free while CPSC is off
 ] as const;
 
 /** Surfaces whose bytes may never depend on an entitlement (§1.2). */
@@ -167,10 +167,11 @@ describe("§1.2 route-tree scan over the real server", () => {
     expect(capsule.html).toContain("section-dress_code_restriction");
   });
 
-  it("recalled state: the UPC check surfaces the fixture recall above everything commercial", async () => {
+  it("recall source off: a UPC check URL gives no answer, and the CPSC pointer is the safety section", async () => {
+    // The recalled state itself is scanned in tests/monetization-route-scan.test.ts.
     const safety = captured.find((p) => p.label === "session GET /safety?upc=FIXTURE-UPC-0007");
     expect(safety).toBeDefined();
-    expect(safety!.html).toContain("1 recall match for this UPC");
+    expect(safety!.html).not.toContain("recall match");
     expect(safety!.html).toContain("section-safety_warning");
   });
 

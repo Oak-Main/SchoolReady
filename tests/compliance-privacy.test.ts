@@ -20,8 +20,13 @@ import { describe, expect, it } from "vitest";
 import type { EntitlementsData } from "../src/api/contracts";
 import { CORE_ACCESS_NOTICE } from "../src/api/contracts";
 import { renderDocument } from "../src/ui/components/chrome";
+import { DEFAULT_FLAGS } from "../config/flags";
 import { escapeHtml } from "../src/ui/html";
 import { renderAccount } from "../src/ui/screens/account";
+import { renderHome } from "../src/ui/screens/home";
+import { renderPrivacyPage, renderTermsPage } from "../src/ui/screens/legal";
+import { renderMethodology } from "../src/ui/screens/methodology";
+import { renderSafety } from "../src/ui/screens/safety";
 import { scanRenderedPage } from "../src/monetization/route-scan";
 import { ACCOUNT, DISCLAIMERS, MONETIZATION, PRIVACY } from "../src/ui/copy/en";
 import { UPLOAD_BUFFER_TTL_SECONDS } from "../src/parsing/upload-buffer";
@@ -122,6 +127,26 @@ describe("disclaimers — all four fact categories render", () => {
 
   it("the recalls disclaimer points at the official CPSC notice", () => {
     expect(DISCLAIMERS.recalls).toContain("CPSC");
+  });
+
+  it("no surface claims products are checked for recalls while the CPSC source is off", () => {
+    expect(DEFAULT_FLAGS.liveSources.cpsc_recalls).toBe(false);
+    const surfaces = [
+      renderHome(),
+      renderMethodology(),
+      renderPrivacyPage(),
+      renderTermsPage(),
+      renderSafety({ kind: "unavailable" }),
+    ].map((screen) => renderDocument(screen, { fixtureMode: true }));
+    for (const doc of [...surfaces, page]) {
+      expect(doc).not.toMatch(
+        /matched against (?:U\.S\. Consumer|CPSC)|runs against published CPSC|checked against the CPSC|recall matches leave|check items against CPSC/i,
+      );
+    }
+  });
+
+  it("names Cloudflare Web Analytics, which the analytics choice does not cover", () => {
+    expect(page).toContain("Cloudflare Web Analytics");
   });
 });
 

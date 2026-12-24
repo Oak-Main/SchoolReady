@@ -155,11 +155,21 @@ describe("UI pages — anonymous journey end to end", () => {
     expect(deals.html).toContain("revenue department");
   });
 
-  it("safety center lists CPSC recalls with credit and provenance", async () => {
-    const safety = await ui(client, "GET", "/safety");
-    expect(safety.status).toBe(200);
-    expect(safety.html).toContain("U.S. Consumer Product Safety Commission");
-    expect(safety.html).toContain("provenance-line");
+  it("safety center never answers a recall question while the CPSC source is off", async () => {
+    for (const path of ["/safety", "/safety?upc=669028116546", "/safety?upc=FIXTURE-UPC-0007"]) {
+      const safety = await ui(client, "GET", path);
+      expect(safety.status, path).toBe(200);
+      expect(safety.html, path).toContain("This site does not check products for recalls yet");
+      expect(safety.html, path).toContain('href="https://www.cpsc.gov/Recalls"');
+      expect(safety.html, path).not.toMatch(/No recall match|recall match(?:es)? for this UPC|Fixture Sample/);
+      expect(safety.html, path).not.toContain('name="upc"');
+    }
+  });
+
+  it("offers no recall alert while the CPSC source is off", async () => {
+    const account = await ui(client, "GET", "/account");
+    expect(account.html).not.toContain('<option value="recall"');
+    expect(account.html).toContain('<option value="deadline"');
   });
 
   it("item detail renders evidence + the truthful disclosure slot", async () => {

@@ -43,7 +43,7 @@ const ALERT_LABELS: Record<AlertKind, string> = {
   list_correction: ACCOUNT.alertCorrection,
 };
 
-function alertsBlock(alerts: ApiOk<AlertsData>): ReturnType<typeof html> {
+function alertsBlock(alerts: ApiOk<AlertsData>, recallsLive: boolean): ReturnType<typeof html> {
   const listed =
     alerts.data.subscriptions.length === 0
       ? html`<p>${ACCOUNT.alertsEmpty}</p>`
@@ -71,7 +71,9 @@ function alertsBlock(alerts: ApiOk<AlertsData>): ReturnType<typeof html> {
         control: select({
           id: "alert-kind",
           name: "alertKind",
-          options: ALERT_KINDS.map((k) => ({ value: k, label: ALERT_LABELS[k] })),
+          // A recall alert could never fire without real CPSC data, so it is not
+          // offered until that source is live.
+          options: ALERT_KINDS.filter((k) => k !== "recall" || recallsLive).map((k) => ({ value: k, label: ALERT_LABELS[k] })),
         }),
       }),
       button({ label: ACCOUNT.alertSubmit, icon: "bell" }),
@@ -132,7 +134,7 @@ function disclaimersBlock(): Html {
 
 export function renderAccount(
   state: AccountScreenState,
-  options: { fixtureMode: boolean } = { fixtureMode: true },
+  options: { fixtureMode: boolean; recallsLive?: boolean } = { fixtureMode: true },
 ): Screen {
   const base = {
     title: ACCOUNT.title,
@@ -143,7 +145,7 @@ export function renderAccount(
   const sections = foldState(state, { loadingRows: 3 }, (envelope) => {
     const { alerts, entitlements } = envelope.data;
     return [
-      { kind: "assistance_resource" as const, body: html`${envelopeChrome(alerts)}${alertsBlock(alerts)}` },
+      { kind: "assistance_resource" as const, body: html`${envelopeChrome(alerts)}${alertsBlock(alerts, options.recallsLive ?? false)}` },
       { kind: "content" as const, body: privacyBlock() },
       { kind: "content" as const, body: disclaimersBlock() },
       {

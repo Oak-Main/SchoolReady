@@ -1,5 +1,8 @@
 /**
- * Recall / safety center. Layout rule made structural: recall warnings are
+ * Recall / safety center. While the CPSC source is not live the page answers
+ * nothing: sample recalls must never clear (or flag) a real product, so it
+ * renders the "unavailable" state and sends the reader to CPSC (§1.5).
+ * Layout rule made structural: recall warnings are
  * `safety_warning` sections and render above every other section kind —
  * slots.ts throws on any layout that puts commercial content above them.
  * CPSC data is credited with its retrieval date (§1.4 provenance line).
@@ -25,7 +28,7 @@ export interface SafetyData {
   check: ApiOk<RecallCheckData> | null;
 }
 
-export type SafetyScreenState = ScreenState<SafetyData>;
+export type SafetyScreenState = ScreenState<SafetyData> | { kind: "unavailable" };
 
 /** GS1 barcode digit range (EAN-8 through GTIN-14) — single source for the
  *  input's pattern AND its visible format hint (WCAG 3.3.2/3.3.3). */
@@ -67,7 +70,28 @@ function recallEntry(entry: RecallEntry, provenance: Record<string, ProvenanceRe
   });
 }
 
+function unavailableScreen(): Screen {
+  return {
+    title: SAFETY.title,
+    description: SAFETY.offLead,
+    activeNav: "safety",
+    container: "plan",
+    sections: [
+      intro(SAFETY.title, SAFETY.offLead),
+      {
+        kind: "safety_warning",
+        body: html`<h2>${SAFETY.offTitle}</h2><p>${SAFETY.offBody}</p>${linkButton({
+          label: SAFETY.offCta,
+          href: SAFETY.officialUrl,
+          icon: "search",
+        })}`,
+      },
+    ],
+  };
+}
+
 export function renderSafety(state: SafetyScreenState): Screen {
+  if (state.kind === "unavailable") return unavailableScreen();
   const base = {
     title: SAFETY.title,
     description: SAFETY.lead,

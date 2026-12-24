@@ -35,7 +35,7 @@ const EMPTY_STATE_PAGES = [
   ["household (empty)", "/household"],
   ["capsule form", "/capsule"],
   ["trends (empty)", "/trends"],
-  ["safety center (fixture recalls)", "/safety"],
+  ["safety center (recall source off)", "/safety"],
   ["budget (empty)", "/budget"],
   ["deals (no session)", "/deals"],
   ["account (no alerts)", "/account"],

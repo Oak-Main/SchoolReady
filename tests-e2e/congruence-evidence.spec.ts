@@ -81,6 +81,9 @@ test.describe("congruence evidence — rendered-output sweeps", () => {
     // External links in the beta may only point at the reserved example.com
     // fixture namespace (labeled synthetic deep links) — no real retailer or
     // unvetted destination ships before licensing sign-off.
+    // The one exception is the official U.S. recall search, which the site
+    // points to instead of answering recall questions from sample data.
+    externalHrefs.delete("https://www.cpsc.gov/Recalls");
     for (const href of externalHrefs) {
       expect(href, `external link confined to fixture namespace: ${href}`).toMatch(
         /^https:\/\/([a-z0-9-]+\.)*example\.com\//,
@@ -100,7 +103,7 @@ test.describe("congruence evidence — rendered-output sweeps", () => {
     // (/plan/checklist is absent by design: its rows are guard-checked
     // quantities whose provenance renders on /plan where they originate —
     // the checklist page shows its generation date instead.)
-    for (const path of ["/plan", "/plan/basket?view=lowest-cost", "/safety", "/trends", "/capsule-post"]) {
+    for (const path of ["/plan", "/plan/basket?view=lowest-cost", "/trends", "/capsule-post"]) {
       if (path === "/capsule-post") {
         await gotoStable(page, "/capsule");
         await page.locator("#cap-wash").fill("2");
@@ -154,7 +157,7 @@ test.describe("congruence evidence — rendered-output sweeps", () => {
       { path: "/plan", selector: "main a.button" },
       { path: "/plan/checklist?mode=store", selector: ".check-row, .checklist-bar a, .checklist-bar button" },
       { path: "/capsule", selector: "main button, main select, main input[type='text'], main input[type='number']" },
-      { path: "/safety", selector: "main button, main input#upc" },
+      { path: "/safety", selector: "main a.button" },
     ];
     for (const { path, selector } of audits) {
       await gotoStable(page, path);

@@ -168,9 +168,9 @@ export const HOME = {
   stepCompareTitle: "You choose among honest baskets",
   stepCompare:
     "Store comparisons include pack sizes, tax, shipping, and stop count — and return a set of trade-offs, never a single answer we picked for you.",
-  safetyTitle: "Checked against CPSC recalls",
+  safetyTitle: "Recalls: check CPSC directly",
   safety:
-    "Every plan is checked against the CPSC recall feed, and recall warnings always render above anything commercial.",
+    "This beta does not check products for recalls yet. Search the official notices at CPSC.gov before you buy or reuse a product.",
   methodologyLink: "Read how every number is computed",
 } as const;
 
@@ -411,8 +411,8 @@ export const ITEM = {
   trendTitle: "Trend evidence",
   recallTitle: "Recall status",
   recallNoUpc:
-    "The fixture catalog has no UPC on file for this product type, so no recall match can be attempted here. Check a specific UPC on the recalls page.",
-  recallCheckLink: "Check a UPC against CPSC recalls",
+    "This site does not check products for recalls yet. Search the official CPSC notices by product or brand name.",
+  recallCheckLink: "Search recalls on CPSC.gov",
   disclosureTitle: "How we make money on this page",
   disclosureNone:
     "Nothing on this page is paid placement. No affiliate relationship exists in this beta; if links ever pay us, they will be labeled Sponsored right here, and commissions will still never touch rankings.",
@@ -421,6 +421,17 @@ export const ITEM = {
 
 export const SAFETY = {
   title: "Recalls and safety",
+  /**
+   * Shown while the CPSC source is not live. Sample recalls must never
+   * answer a real product question, so there is no form and no result here.
+   */
+  offLead:
+    "This site does not check products for recalls yet. The official U.S. notices are at the Consumer Product Safety Commission (CPSC).",
+  offTitle: "Check a product with CPSC",
+  offBody:
+    "Search by product or brand name as well as by model, because some recall notices list no barcode. If a product you own is recalled, stop using it and follow the remedy in the notice.",
+  offCta: "Search recalls on CPSC.gov",
+  officialUrl: "https://www.cpsc.gov/Recalls",
   lead:
     "CPSC recall matches for school products. Safety warnings always render above everything else on every page, and no payment or setting can hide them.",
   checkLegend: "Check a product's UPC",
@@ -504,7 +515,7 @@ export const METHODOLOGY = {
     "Commissions never touch match scores, worth-it labels, or basket math — that separation is enforced by automated tests, not policy. Nothing commercial ever sits between you and a required item, a safety warning, or a deadline.",
   recallTitle: "Recall checking",
   recallBody:
-    "Products are matched against CPSC recall data by UPC. A recalled product leaves every basket before optimization starts.",
+    "Recall checking is switched off. This beta is not connected to CPSC data, so no plan, basket, or product page here has been checked for recalls. Use CPSC.gov. The recall trigger in the list below starts working only when real data is connected.",
 } as const;
 
 export const ACCOUNT = {
@@ -602,7 +613,7 @@ export const PRIVACY = {
     "Everything else is kept only so your plan is there when you come back. Nothing expires it automatically in this beta; the delete control below removes all of it whenever you choose.",
   thirdPartiesTitle: "Third parties",
   thirdPartiesBody:
-    "Nothing you enter in a plan is sold, shared, or sent to a third party. If you explicitly allow optional analytics, Google Analytics receives sanitized usage from eligible public pages only: query strings are removed, saved-plan pages are excluded, and advertising signals and personalization are disabled. Server logs remain restricted to an allowlist of opaque ids and counts, so free text cannot end up in a log even by mistake.",
+    "Nothing you enter in a plan is sold, shared, or sent to a third party. If you explicitly allow optional analytics, Google Analytics receives sanitized usage from eligible public pages only: query strings are removed, saved-plan pages are excluded, and advertising signals and personalization are disabled. Separately, Cloudflare, which hosts this site, counts page views and measures load speed with Cloudflare Web Analytics. It runs on every page, including plan pages, without cookies, and it is not covered by the analytics choice. Server logs remain restricted to an allowlist of opaque ids and counts, so free text cannot end up in a log even by mistake.",
   childrenTitle: "Children",
   childrenBody:
     "This is a tool for parents and caregivers. There are no child accounts, no login of any kind, no data collected from or about an identifiable child, and no targeted advertising — to anyone, of any age.",
@@ -632,7 +643,7 @@ export const LEGAL_PAGES = {
     "This site is a validation beta. Its schools, supply lists and product data are fixtures — clearly labeled samples, not live listings — until each live source is licensed and switched on. Every fact still shows its source and date.",
   infoTitle: "Information, not advice",
   infoBody:
-    "Plans, prices, tax estimates, trend labels and recall checks are information to help you decide. They are not financial, legal or safety advice. Check prices with the retailer, tax-holiday dates with your state, and recalls with the official CPSC notice before you act.",
+    "Plans, prices, tax estimates, and trend labels are information to help you decide. They are not financial, legal or safety advice. This site does not check products for recalls. Check prices with the retailer, tax-holiday dates with your state, and recalls on CPSC.gov before you act.",
   useTitle: "Using the site",
   useBody:
     "Use the site for your own household's planning. Do not upload anything you do not have the right to share, and do not try to break, overload or scrape the service.",
@@ -675,7 +686,7 @@ export const DISCLAIMERS = {
     "Trend labels are evidence summaries, not endorsements. When the evidence is thin, the label says so — 'not enough evidence' is the default, not a failure.",
   recallsTitle: "Recall checks",
   recalls:
-    "Recall matching runs against published CPSC data and every match links to the official CPSC notice. A no-match result means no match in that data — it is not a safety endorsement of the product.",
+    "This site does not check products for recalls yet. Nothing shown here means a product is free of recalls. Search the official notices on CPSC.gov.",
 } as const;
 
 export const STATUS = {

@@ -6,7 +6,7 @@
   "site_url": "https://backtoacademy.com",
   "dist_dir": "dist-aeo",
   "name": "backtoacademy.com — K-8 School Supply Planner",
-  "description": "Free, anonymous-first U.S. K-8 back-to-school planning utility (fixture-mode validation beta): supply list normalization, multi-child inventory merge, landed basket comparison, evidence-graded worth-it filter, and CPSC recall screening.",
+  "description": "Free, anonymous-first U.S. K-8 back-to-school planning utility (fixture-mode validation beta): supply list normalization, multi-child inventory merge, landed basket comparison, and evidence-graded worth-it filter. Product recalls are not checked; use CPSC.gov.",
   "stale_blacklist": [
     "must-have",
     "guaranteed fit",
@@ -25,14 +25,14 @@
       "path": "/",
       "file": "index.html",
       "title": "Turn the supply list into a finished errand",
-      "description": "Anonymous-first U.S. K-8 back-to-school supply planner with multi-child inventory merge, landed basket trade-offs, worth-it evidence filtering, and CPSC recall screening."
+      "description": "Anonymous-first U.S. K-8 back-to-school supply planner with multi-child inventory merge, landed basket trade-offs, and worth-it evidence filtering."
     },
     {
       "id": "methodology",
       "path": "/methodology",
       "file": "methodology/index.html",
       "title": "How the math works",
-      "description": "Audit trail for list parsing, net-required subtraction, Pareto landed basket math, 3-of-5 signal family trend rules, 10-field provenance, and CPSC recall matching."
+      "description": "Audit trail for list parsing, net-required subtraction, Pareto landed basket math, 3-of-5 signal family trend rules, and 10-field provenance."
     },
     {
       "id": "privacy",

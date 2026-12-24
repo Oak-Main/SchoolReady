@@ -17,7 +17,7 @@ import { AEO_LAST_UPDATED, PRIVACY_AEO, TERMS_AEO } from "../copy/aeo";
 import { EXPORT_FILE_NAME } from "./account";
 
 /** The date both pages took effect. Change it whenever either page changes. */
-export const LEGAL_EFFECTIVE = "2026-11-13";
+export const LEGAL_EFFECTIVE = "2026-12-24";
 
 export function renderPrivacyPage(): Screen {
   const uploadMinutes = Math.round(UPLOAD_BUFFER_TTL_SECONDS / 60);
