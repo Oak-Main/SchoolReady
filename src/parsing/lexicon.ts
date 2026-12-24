@@ -71,6 +71,17 @@ export const PRODUCT_LEXICON: readonly LexiconEntry[] = [
   { slug: "watercolor-paints", displayName: "watercolor paints", category: "art", defaultUnit: "set", durability: "consumable", matchConfidence: 0.93, pattern: /water\s?colou?rs?(?:\s+paints?)?/i },
   { slug: "clipboard", displayName: "clipboard", category: "organization", defaultUnit: "each", durability: "durable", matchConfidence: 0.95, pattern: /\bclipboards?\b/i },
   { slug: "art-smock", displayName: "art smock", category: "clothing", defaultUnit: "each", durability: "durable", matchConfidence: 0.9, pattern: /art\s+smocks?|paint\s+shirts?/i },
+  { slug: "pencil-sharpener", displayName: "pencil sharpener", category: "writing", defaultUnit: "each", durability: "durable", matchConfidence: 0.95, pattern: /(?:pencil\s+)?sharpeners?\b/i },
+  { slug: "planner", displayName: "planner", category: "organization", defaultUnit: "each", durability: "consumable", matchConfidence: 0.93, pattern: /\b(?:student\s+)?(?:planners?|agendas?)\b/i },
+  { slug: "water-bottle", displayName: "water bottle", category: "other", defaultUnit: "each", durability: "durable", matchConfidence: 0.95, pattern: /\bwater\s+bottles?\b/i },
+  { slug: "lunch-box", displayName: "lunch box", category: "other", defaultUnit: "each", durability: "durable", matchConfidence: 0.95, pattern: /\blunch\s?(?:box(?:es)?|bags?)\b/i },
+  { slug: "adhesive-bandages", displayName: "adhesive bandages", category: "hygiene", defaultUnit: "box", durability: "consumable", matchConfidence: 0.95, pattern: /\bband[-\s]?aids?\b|\b(?:adhesive\s+)?bandages?\b/i },
+  { slug: "gym-shoes", displayName: "gym shoes", category: "clothing", defaultUnit: "pair", durability: "durable", matchConfidence: 0.93, pattern: /\b(?:p\.?e\.?|gym|tennis|athletic|running)\s+shoes?\b|\bsneakers?\b/i },
+  { slug: "gym-clothes", displayName: "gym clothes", category: "clothing", defaultUnit: "set", durability: "durable", matchConfidence: 0.93, pattern: /\b(?:p\.?e\.?|gym)\s+(?:clothes|clothing|uniforms?|shirts?|shorts)\b/i },
+  { slug: "change-of-clothes", displayName: "change of clothes", category: "clothing", defaultUnit: "set", durability: "durable", matchConfidence: 0.93, pattern: /\b(?:change\s+of|extra)\s+(?:clothes|clothing)\b/i },
+  { slug: "usb-drive", displayName: "USB drive", category: "tech", defaultUnit: "each", durability: "durable", matchConfidence: 0.95, pattern: /\b(?:usb|flash|thumb)\s+(?:flash\s+)?drives?\b/i },
+  { slug: "paper-plates", displayName: "paper plates", category: "classroom_shared", defaultUnit: "pack", durability: "consumable", matchConfidence: 0.95, pattern: /\bpaper\s+plates?\b/i },
+  { slug: "tape", displayName: "tape", category: "other", defaultUnit: "roll", durability: "consumable", matchConfidence: 0.88, pattern: /\b(?:(?:scotch|masking|transparent)\s+)?tape\b(?!\s+measure)/i },
 ];
 
 const LEXICON_BY_SLUG: ReadonlyMap<string, LexiconEntry> = new Map(

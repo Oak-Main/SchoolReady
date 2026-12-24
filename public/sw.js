@@ -7,10 +7,11 @@
  * prices and safety data must never be served stale silently by this
  * layer (staleness handling belongs to the API's envelopes and badges).
  */
-var CACHE_NAME = "planner-offline-v1";
+var CACHE_NAME = "planner-offline-v2";
 var PRECACHE = [
   "/assets/ui.css",
   "/assets/app.js",
+  "/assets/list-extras.js",
   "/manifest.webmanifest",
   "/assets/fonts/bricolage-grotesque-latin-600-normal.woff2",
   "/assets/fonts/bricolage-grotesque-latin-700-normal.woff2",

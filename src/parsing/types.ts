@@ -30,7 +30,7 @@ import type { Clock } from "../ingestion/types";
 export type { Clock };
 
 /** SS1.4 field 6 for every parsed fact (bumped on parser behavior changes). */
-export const PARSER_TRANSFORM_VERSION = "list-parser@0.3.0";
+export const PARSER_TRANSFORM_VERSION = "list-parser@0.4.0";
 
 /**
  * Ambiguity flags surfaced on review items. REVIEW_FORCING_FLAGS force
@@ -133,12 +133,26 @@ export interface ReviewItem {
   originalText: string;
   /** Null when nothing was parseable from the line. */
   proposed: ParsedRequirementDraft | null;
+  /**
+   * The rest of the reading when only the product is undecided ("headphones
+   * or earbuds"): the user picks from productCandidates. Null otherwise.
+   */
+  pendingChoice: ParsedRequirementDraft | null;
   /** Human-readable rendering of the proposal (render.ts). */
   interpretation: string;
   fieldConfidences: Readonly<Record<string, Confidence>>;
   productCandidates: readonly string[];
   ambiguityFlags: readonly AmbiguityFlag[];
   needsReview: boolean;
+}
+
+/**
+ * A line the parser set aside as a heading or note. Shown to the user so that
+ * nothing leaves the list silently; PII-redacted like every other line.
+ */
+export interface SkippedLine {
+  lineNumber: number;
+  text: string;
 }
 
 /**
@@ -158,6 +172,8 @@ export interface ReviewPayload {
   itemsNeedingReview: number;
   /** Lines skipped as headings/noise (still visible via originalText count). */
   skippedLineCount: number;
+  /** The skipped lines themselves; lines that were only PII are omitted. */
+  skippedLines: readonly SkippedLine[];
   /** Minimum item confidence — conservative aggregate (SS1.5). */
   overallConfidence: Confidence;
 }

@@ -27,7 +27,7 @@ import { getBrandEntry, getLexiconEntry, COLOR_WORDS, MATERIAL_WORDS } from "./l
 import type { OcrEngine } from "./ocr";
 import { parseLine } from "./parse-line";
 import type { ParsedLineCore } from "./parse-line";
-import { redactPii } from "./pii";
+import { REDACTION_TOKEN_RE, redactPii } from "./pii";
 import { buildReviewPayload } from "./review";
 import type {
   ParsedItem,
@@ -35,6 +35,7 @@ import type {
   ParseOutcome,
   ParsedRequirementDraft,
   PiiRedactionReport,
+  SkippedLine,
 } from "./types";
 import {
   ManualEntryValidationError,
@@ -181,12 +182,21 @@ interface TextParseInput {
 interface TextParseResult {
   items: ParsedItem[];
   skippedLineCount: number;
+  skippedLines: SkippedLine[];
 }
 
 function parseRedactedText(input: TextParseInput): TextParseResult {
   const lines = input.redactedText.split(/\r?\n/);
   let scope: RequirementScope = LIST_SCOPE;
   let skippedLineCount = 0;
+  const skippedLines: SkippedLine[] = [];
+  const skip = (lineNumber: number, line: string): void => {
+    skippedLineCount += 1;
+    // A line that was only a name or a room number has nothing left to show.
+    if (/[A-Za-z]{2}/.test(line.replace(REDACTION_TOKEN_RE, " "))) {
+      skippedLines.push({ lineNumber, text: line.trim() });
+    }
+  };
   const staged: Array<{
     lineNumber: number;
     originalText: string;
@@ -199,11 +209,11 @@ function parseRedactedText(input: TextParseInput): TextParseResult {
     const parsed = parseLine(line);
     if (parsed.kind === "heading") {
       scope = parsed.scope;
-      skippedLineCount += 1;
+      skip(lineNumber, line);
       return;
     }
     if (parsed.kind === "noise") {
-      if (line.trim().length > 0) skippedLineCount += 1;
+      if (line.trim().length > 0) skip(lineNumber, line);
       return;
     }
     staged.push({ lineNumber, originalText: line.trim(), core: parsed.item, scope });
@@ -281,7 +291,7 @@ function parseRedactedText(input: TextParseInput): TextParseResult {
     };
   });
 
-  return { items, skippedLineCount };
+  return { items, skippedLineCount, skippedLines };
 }
 
 function finishOutcome(
@@ -298,6 +308,7 @@ function finishOutcome(
     items: parsed.items,
     redaction,
     skippedLineCount: parsed.skippedLineCount,
+    skippedLines: parsed.skippedLines,
     parsedAt: isoFromMs(opts.clock()),
     parserVersion: profile.transformVersion,
   });
@@ -469,7 +480,7 @@ export function parseManualIntake(
   return finishOutcome(
     request.intakeId,
     profile,
-    { items, skippedLineCount: 0 },
+    { items, skippedLineCount: 0, skippedLines: [] },
     redaction,
     opts,
   );

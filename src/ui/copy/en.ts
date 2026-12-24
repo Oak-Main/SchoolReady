@@ -196,12 +196,30 @@ export const INTAKE = {
     "Uploads are parsed in memory, held for minutes at most, then deleted. Names, teachers, and room numbers are stripped before anything is shown back to you.",
   reviewTitle: "Confirm what we read",
   reviewLead:
-    "The parser proposes; you decide. Fix anything it got wrong, resolve the flagged lines, then save the list. Unresolved lines are left out rather than guessed at.",
+    "Check each line and fix anything we got wrong. Ticked items are saved. Anything not ticked is named above the save button, so nothing leaves your list without you seeing it.",
   reviewOriginal: "The list said",
   reviewProposed: "We read that as",
   reviewConfidence: "confidence",
-  reviewNeedsAttention: "Needs your call",
-  reviewUnparsed: "We could not read this line. Add it with the item form if it matters.",
+  reviewInclude: "Keep this item",
+  /** Why a line needs a look, keyed by the parser's ambiguity flags. */
+  reviewReasons: {
+    ambiguous_product: "The list could mean more than one product. Choose one, then tick the box.",
+    conflicting_quantities: "The list gives two different quantities. Check the number, then tick the box.",
+    low_ocr_confidence: "This part of the photo was hard to read. Check it, then tick the box.",
+    multi_color_split_needed: "The list names more than one color. We save the item without a color.",
+    multiple_brands: "The list names more than one brand. We save the first one.",
+    multiple_products: "The list names two products on one line. We save only the one chosen below, so add the other one separately.",
+    underspecified_variant_size: "Another line gives a size for this product and this one does not. We save it without a size.",
+    unparsed_detail: "We did not understand every word of this line. We save only what is shown here.",
+  } as Record<string, string>,
+  extrasTitle: "Lines we could not match to a product",
+  extrasLead:
+    "Tick any line you want on your checklist. These lines stay in this browser only and are never saved on our server, so they will not appear on another device.",
+  extrasInclude: (text: string): string => `Keep "${text}" on my checklist`,
+  extrasNoScript:
+    "Keeping these lines needs JavaScript, which is off in this browser. Write them down, or add them with the item form.",
+  leftOutTitle: "Not ticked, so left out:",
+  leftOutNone: "Every line is included.",
   reviewCandidates: "Which product did the list mean?",
   reviewExclude: "Leave this line out",
   reviewRedaction: (count: number): string =>
@@ -220,13 +238,25 @@ export const INTAKE = {
   reviewYear: "School year",
   reviewState: "State (for tax estimates, optional)",
   reviewStateNone: "Not set",
-  confirmSubmit: (count: number): string =>
-    `Save ${count} confirmed ${plural(count, "item", "items")}`,
-  confirmNone: "Resolve at least one line to save this list",
+  /** Shown until the script can count; never a number that could be wrong. */
+  confirmSubmit: "Save the ticked items",
+  confirmSubmitOne: "Save 1 item",
+  /** {count} is filled in by public/assets/list-extras.js as boxes change. */
+  confirmSubmitMany: "Save {count} items",
+  confirmSubmitNone: "Tick at least one item to save",
   emptyParse:
     "Nothing parseable came out of that input. Paste the list text itself (not a link), or type the first item in.",
-  skipped: (count: number): string =>
-    `${count} ${plural(count, "line was", "lines were")} skipped as headings or notes.`,
+} as const;
+
+/** Lines kept only in this browser (public/assets/list-extras.js). */
+export const DEVICE_ITEMS = {
+  title: "Also on your list",
+  note: "Kept in this browser only. Clearing your browser data removes these lines.",
+  remove: "Remove",
+  child: "Child {n}",
+  pointerOne: "1 more item from your list is kept in this browser. It is on your checklist.",
+  pointerMany: "{count} more items from your list are kept in this browser. They are on your checklist.",
+  pointerCta: "See them on the checklist",
 } as const;
 
 export const HOUSEHOLD = {
@@ -537,12 +567,12 @@ export const ACCOUNT = {
     "An anonymous cookie links this browser to its plan. Child names, teacher names, classrooms, addresses, exact sizes, and budgets are stripped at the door and never stored, logged, or sent to anyone.",
   exportTitle: "Take your plan with you",
   exportBody:
-    "Two exports, no questions asked: the printable checklist for paper, and a machine-readable file of everything this session stores — lists, children as numbers, inventory, alerts, and any Season Pass record, each with its source record.",
+    "Two exports, no questions asked: the printable checklist for paper, and a machine-readable file of everything this session stores — lists, children as numbers, inventory, alerts, and any Season Pass record, each with its source record. Lines kept only in this browser are on the checklist but not in the file.",
   exportCta: "Open the printable checklist",
   exportJsonCta: "Download everything as a JSON file",
   deleteTitle: "Delete everything",
   deleteBody:
-    "The button below removes every row this session ever created — lists, requirements, children (ordinals only; that is all we ever had), inventory, alerts, any Season Pass record, and their source records — in a single pass. Nothing identifies you, so nothing can be re-linked or recovered afterward.",
+    "The button below removes every row this session ever created — lists, requirements, children (ordinals only; that is all we ever had), inventory, alerts, any Season Pass record, and their source records — in a single pass. It also clears list lines kept in this browser. Nothing identifies you, so nothing can be re-linked or recovered afterward.",
   deleteSubmit: "Delete all of this session's data",
   deleteNote:
     "Clearing this site's cookies alone also detaches this browser from its plan; the button additionally erases the server-side rows.",
@@ -593,6 +623,7 @@ export const PRIVACY = {
     "A random cookie so this browser can find its own plan. The server keeps only a hash of it, linked to nothing about you.",
     "The supply-list items you confirmed, saved as structured fields from fixed vocabularies — never the pasted text or the photo itself.",
     "Children as numbers — child 1, child 2 — with an optional grade. There is no name field anywhere to fill in.",
+    "List lines we could not match to a product, only if you tick them, kept in this browser and never saved on our server.",
     "What you marked as already owned, your alert choices, an optional US state for tax math, and a Season Pass record if one exists.",
     "Your optional analytics choice is stored in this browser. If you allow analytics, first-party measurement cookies expire after 90 days and do not renew automatically.",
   ],

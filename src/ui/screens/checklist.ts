@@ -20,6 +20,7 @@ import type { Html } from "../html";
 import { html, joinHtml } from "../html";
 import { icon } from "../icons";
 import type { Screen } from "../components/chrome";
+import { deviceItemsBlock } from "../components/device-items";
 import { linkButton } from "../components/forms";
 import { requiredBadge, optionalBadge } from "../components/badges";
 import { guardFact, provenanceLine, renderFact, suppressionNotice } from "../render-guard";
@@ -117,7 +118,7 @@ export function renderChecklist(state: ChecklistScreenState, options: ChecklistO
       return [
         {
           kind: "content" as const,
-          body: html`<p class="lead">${CHECKLIST.empty}</p>${linkButton({ label: CHECKLIST.emptyCta, href: "/intake", icon: "clipboard-paste" })}`,
+          body: html`<p class="lead">${CHECKLIST.empty}</p>${linkButton({ label: CHECKLIST.emptyCta, href: "/intake", icon: "clipboard-paste" })}${deviceItemsBlock()}`,
         },
       ];
     }
@@ -142,7 +143,7 @@ export function renderChecklist(state: ChecklistScreenState, options: ChecklistO
     return [
       {
         kind: "required_items" as const,
-        body: html`${envelopeChrome(envelope)}<p class="text-data-s muted">${CHECKLIST.generatedAt(isoDate(data.generatedAt))}</p><div id="checklist-rows" data-checklist>${listBody}</div>`,
+        body: html`${envelopeChrome(envelope)}<p class="text-data-s muted">${CHECKLIST.generatedAt(isoDate(data.generatedAt))}</p><div id="checklist-rows" data-checklist>${listBody}</div>${deviceItemsBlock()}`,
       },
       {
         kind: "navigation" as const,
