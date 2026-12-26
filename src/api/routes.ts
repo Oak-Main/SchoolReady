@@ -45,7 +45,7 @@ import {
 import type { ManualEntryItem, ParseLogEvent, ParseOutcome } from "../parsing";
 import type { ApiDeps } from "./deps";
 import type { RouteContext, RouteDef, RouteResult } from "./http";
-import { createRouter } from "./http";
+import { createRouter, okEnvelope } from "./http";
 import type {
   AlertSubscribeBody,
   BasketBody,
@@ -68,7 +68,7 @@ import type {
 import { ALERT_KINDS, CORE_ACCESS_NOTICE } from "./contracts";
 import { STRIPE_SIGNATURE_HEADER } from "./stripe";
 import { invalidRequest, validationFailed, ApiError } from "./errors";
-import { filterProvenanced } from "./provenance-gate";
+import { provenanceDefect } from "../ingestion/provenance";
 import { envelopeProvenance, deriveCandidates, lookupSalesTax } from "./catalog";
 import { computeMergePlan, deriveBasketInputs } from "./plan";
 import type { MergeComputation } from "./plan";
@@ -866,44 +866,71 @@ function recallEntries(
   }));
 }
 
+// Provider diagnostics must work without exposing any sample products.
+export async function recallStatus(deps: ApiDeps) {
+  const source = sourceStatus(await createSourcePipelines(deps).recalls.read());
+  return okEnvelope(deps, { data: { sources: [source] }, sources: [source] });
+}
+
+function recallUnavailable(): ApiError {
+  return new ApiError(
+    "recalls_unavailable", 503,
+    "Recall checks are unavailable. Search official notices at https://www.cpsc.gov/Recalls.",
+  );
+}
+
+// Validate the whole snapshot before filtering by UPC. A partial feed can
+// hide the only matching record. A cached fixture can outlive a flag change.
+async function verifiedRecalls(deps: ApiDeps) {
+  if (deps.flags.fixtureMode !== false || deps.flags.liveSources.cpsc_recalls !== true) {
+    throw recallUnavailable();
+  }
+  const envelope = await serveSource(createSourcePipelines(deps).recalls).catch(() => {
+    throw recallUnavailable();
+  });
+  if (
+    envelope.sourceId !== "cpsc_recalls" || envelope.ok !== true ||
+    envelope.stale !== false || envelope.degraded !== "none" ||
+    envelope.circuitState !== "closed" || envelope.ageSeconds === null ||
+    !Number.isFinite(envelope.ageSeconds) || envelope.ageSeconds < 0 ||
+    envelope.ageSeconds > deps.flags.circuitBreaker.staleAfterSeconds ||
+    !Array.isArray(envelope.records) || envelope.records.length === 0
+  ) throw recallUnavailable();
+  for (const row of envelope.records) {
+    const p = row?.provenance;
+    const recall = row?.record?.recall;
+    const products = row?.record?.products;
+    if (
+      !p || provenanceDefect(p) !== null || p.sourceType !== "government_feed" ||
+      p.freshness !== "fresh" || !["none", "corrected"].includes(p.correctionStatus) ||
+      recall?.isSynthetic !== false || recall.provenanceId !== p.id ||
+      !Array.isArray(products) || products.length === 0 ||
+      products.some((item) => item?.provenanceId !== p.id || item.recallId !== recall.id)
+    ) throw recallUnavailable();
+  }
+  return envelope;
+}
+
 async function handleRecalls(ctx: RouteContext): Promise<RouteResult> {
-  const pipelines = createSourcePipelines(ctx.deps);
-  const envelope = await serveSource(pipelines.recalls);
-  const provenance = envelopeProvenance(envelope);
-  const { kept, suppressedCount } = filterProvenanced(recallEntries(envelope.records), provenance);
+  const envelope = await verifiedRecalls(ctx.deps);
   return {
-    data: { recalls: kept },
-    provenance,
-    suppressions:
-      suppressedCount === 0
-        ? []
-        : [
-            {
-              subject: "recalls:list",
-              decision: combineFindings([
-                {
-                  reason: "recalled_or_under_review",
-                  action: "downgrade",
-                  detail: `${suppressedCount} recall record(s) suppressed for incomplete provenance`,
-                },
-              ]),
-            },
-          ],
+    data: { recalls: recallEntries(envelope.records) },
+    provenance: envelopeProvenance(envelope),
     sources: [sourceStatus(envelope)],
   };
 }
 
 async function handleRecallCheck(ctx: RouteContext): Promise<RouteResult> {
   const body = await readJson<RecallCheckBody>(ctx.request);
-  if (typeof body.upc !== "string" || body.upc.length === 0 || body.upc.length > 64) {
+  if (typeof body?.upc !== "string" || !body.upc.trim() || body.upc.length > 64) {
     throw invalidRequest("field 'upc' must be a non-empty string");
   }
-  const pipelines = createSourcePipelines(ctx.deps);
-  const envelope = await serveSource(pipelines.recalls);
+  const upc = body.upc.trim();
+  const envelope = await verifiedRecalls(ctx.deps);
   const provenance = envelopeProvenance(envelope);
   const matches = recallEntries(
     envelope.records.filter(({ record }) =>
-      record.products.some((p) => p.upc !== null && p.upc === body.upc),
+      record.products.some((p) => p.upc !== null && p.upc === upc),
     ),
   );
   const decision = combineFindings([
@@ -912,7 +939,7 @@ async function handleRecallCheck(ctx: RouteContext): Promise<RouteResult> {
       : null,
   ]);
   return {
-    data: { upc: body.upc, matches, decision },
+    data: { upc, matches, decision },
     provenance,
     sources: [sourceStatus(envelope)],
   };
@@ -925,6 +952,7 @@ async function handleAlertSubscribe(ctx: RouteContext): Promise<RouteResult> {
   if (!ALERT_KINDS.includes(body.alertKind)) {
     throw invalidRequest("field 'alertKind' must be recall | price_change | deadline | list_correction");
   }
+  if (body.alertKind === "recall") await verifiedRecalls(deps);
   const productTypeSlug = body.productTypeSlug ?? null;
   const listId = body.listId ?? null;
   if (listId !== null) {

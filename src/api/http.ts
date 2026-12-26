@@ -306,6 +306,7 @@ export function createRouter(routes: readonly RouteDef[]) {
       sessionPresent: session !== null,
     });
     const response = jsonResponse(body, status, setCookie);
+    if (route.pattern.startsWith("/api/recalls")) response.headers.set("cache-control", "no-store");
     if (status === 429) {
       const err = body as ApiErr;
       if (err.error.retryAfterSeconds !== undefined) {

@@ -8,6 +8,9 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { createCpscFixtureAdapter } from "../src/ingestion/adapters/cpsc-recalls";
+import { cacheKeyFor } from "../src/ingestion/source-health";
+import { SwrCache } from "../src/ingestion/swr-cache";
 import { ROUTES } from "../src/api/routes";
 import {
   assertRoutePolicies,
@@ -411,46 +414,109 @@ describe("POST /api/capsule — ranges with visible assumptions", () => {
 });
 
 describe("recalls endpoints — safety layer, sessionless and frictionless", () => {
-  it("lists fixture recalls with provenance and source freshness meta", async () => {
-    const { deps } = makeNodeDeps();
-    const result = await callApi(deps, "GET", "/api/recalls");
-    expect(result.status).toBe(200);
-    expect(result.body.data.recalls.length).toBeGreaterThanOrEqual(2);
-    expect(result.body.meta.sources[0]).toMatchObject({
-      sourceId: "cpsc_recalls",
-      degraded: expect.any(String),
-    });
-    assertResponseProvenance(result.body.data, result.body.provenance);
-  });
+  const path = "/api/recalls/check";
 
-  it("matches a recalled UPC exactly and returns a suppress decision", async () => {
-    const { deps } = makeNodeDeps();
-    const result = await callApi(deps, "POST", "/api/recalls/check", {
-      body: { upc: "FIXTURE-UPC-0007" },
-    });
-    expect(result.body.data.matches).toHaveLength(1);
-    expect(result.body.data.matches[0].recall.cpscRecallId).toBe("FIXTURE-990001");
-    expect(result.body.data.decision.action).toBe("suppress");
-  });
-
-  it("returns render (no match) for unknown UPCs — never a guessed match", async () => {
-    const { deps } = makeNodeDeps();
-    const result = await callApi(deps, "POST", "/api/recalls/check", {
-      body: { upc: "FIXTURE-UPC-9999" },
-    });
-    expect(result.body.data.matches).toHaveLength(0);
-    expect(result.body.data.decision.action).toBe("render");
-  });
-
-  it("recall staleness surfaces as a stale badge signal after the threshold", async () => {
+  async function feed() {
     const { deps, setNow } = makeNodeDeps();
-    setNow(T0);
-    await callApi(deps, "GET", "/api/recalls"); // seeds the SWR cache at T0
-    setNow(T0 + 7 * 3600 * 1000); // 7h later: > staleAfterSeconds (6h)
-    const result = await callApi(deps, "GET", "/api/recalls");
-    expect(result.body.meta.sources[0].stale).toBe(true);
-    expect(result.body.meta.sources[0].ageSeconds).toBe(7 * 3600);
-    // Stale-badged data still serves — an outage is never an error page.
-    expect(result.body.data.recalls.length).toBeGreaterThanOrEqual(2);
+    deps.flags = {
+      ...deps.flags, fixtureMode: false,
+      liveSources: { ...deps.flags.liveSources, cpsc_recalls: true },
+    };
+    const batch = await createCpscFixtureAdapter(deps.fixtures.recalls, deps.clock).fetchBatch();
+    const cache = new SwrCache(deps.kv, deps.flags.circuitBreaker.staleAfterSeconds, deps.clock);
+    const seed = () => cache.put(cacheKeyFor("cpsc_recalls"), batch);
+    const modelLive = () => {
+      for (const { record, provenance } of batch.records) {
+        provenance.sourceType = "government_feed";
+        provenance.source = "test:cpsc";
+        provenance.freshness = "fresh";
+        record.recall.isSynthetic = false;
+      }
+    };
+    return { deps, setNow, batch, seed, modelLive };
+  }
+
+  async function unavailable(deps: ReturnType<typeof makeNodeDeps>["deps"]) {
+    for (const result of [
+      await callApi(deps, "GET", "/api/recalls"),
+      await callApi(deps, "POST", path, { body: { upc: "669028116546" } }),
+      await callApi(deps, "POST", path, { body: { upc: "FIXTURE-UPC-0007" } }),
+    ]) {
+      expect(result.status).toBe(503);
+      expect(result.body).toMatchObject({ ok: false, error: { code: "recalls_unavailable" } });
+      expect(result.body.error.message).toContain("cpsc.gov/Recalls");
+      expect(result.body).not.toHaveProperty("data");
+      expect(JSON.stringify(result.body)).not.toMatch(/669028116546|FIXTURE-UPC|matches|decision/);
+      expect(result.setCookie).toBeNull();
+    }
+  }
+
+  it("never answers from a disabled feed, fixture mode, or cached fixtures", async () => {
+    await unavailable(makeNodeDeps().deps);
+    const { deps, seed, modelLive } = await feed();
+    await seed();
+    await unavailable(deps);
+    modelLive();
+    await seed();
+    deps.flags.fixtureMode = true;
+    await unavailable(deps);
+    deps.flags.fixtureMode = false;
+    deps.flags.liveSources.cpsc_recalls = false;
+    await unavailable(deps);
+  });
+
+  it("blocks unavailable, empty, mixed, stale and unverified snapshots", async () => {
+    const { deps, batch, seed, setNow, modelLive } = await feed();
+    await unavailable(deps);
+    modelLive();
+    batch.records[0]!.record.recall.isSynthetic = true;
+    await seed();
+    await unavailable(deps);
+    modelLive();
+    batch.records[0]!.provenance.sourceType = "fixture";
+    await seed();
+    await unavailable(deps);
+    modelLive();
+    batch.records[0]!.provenance.freshness = "expired";
+    await seed();
+    await unavailable(deps);
+    modelLive();
+    await seed();
+    setNow(T0 + 7 * 3600 * 1000);
+    await unavailable(deps);
+    batch.records.length = 0;
+    await seed();
+    await unavailable(deps);
+  });
+
+  it("retains provenance, matching and distinct no-match on a current modelled feed", async () => {
+    const { deps, modelLive, seed } = await feed();
+    modelLive();
+    await seed();
+    const list = await callApi(deps, "GET", "/api/recalls");
+    expect(list.status).toBe(200);
+    expect(list.body.data.recalls.length).toBeGreaterThanOrEqual(2);
+    expect(list.body.meta.sources[0]).toMatchObject({ sourceId: "cpsc_recalls", stale: false });
+    assertResponseProvenance(list.body.data, list.body.provenance);
+    const hit = await callApi(deps, "POST", path, { body: { upc: "FIXTURE-UPC-0007" } });
+    expect(hit.body.data.matches).toHaveLength(1);
+    expect(hit.body.data.matches[0].recall.cpscRecallId).toBe("FIXTURE-990001");
+    expect(hit.body.data.decision.action).toBe("suppress");
+    const miss = await callApi(deps, "POST", path, { body: { upc: "FIXTURE-UPC-9999" } });
+    expect(miss.body.data.matches).toHaveLength(0);
+    expect(miss.body.data.decision.action).toBe("render");
+  });
+
+  it("withholds results if the source cache cannot be read", async () => {
+    const { deps } = await feed();
+    deps.kv.get = () => Promise.reject(new Error("read failed"));
+    await unavailable(deps);
+  });
+
+  it("still rejects invalid input before consulting the source", async () => {
+    const { deps } = makeNodeDeps();
+    for (const body of [null, {}, { upc: "   " }, { upc: "1".repeat(65) }]) {
+      expect((await callApi(deps, "POST", path, { body })).status).toBe(400);
+    }
   });
 });

@@ -97,6 +97,7 @@ export const API_ERROR_CODES = [
   "upload_unreadable",
   "basket_search_space_exceeded",
   "webhook_verification_failed",
+  "recalls_unavailable",
   "live_integration_disabled",
   "provenance_gate_failure",
   "internal_error",

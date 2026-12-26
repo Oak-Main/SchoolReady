@@ -539,12 +539,18 @@ describe("alerts — anonymous in-app subscriptions (Turnstile + rate limit)", (
   it("subscribes with the fixture token, lists back with provenance, validates inputs", async () => {
     const client = makeClient({ idPrefix: "a1" });
     await client.call("GET", "/api/session");
-    const subscribe = await client.call("POST", "/api/alerts/subscribe", {
+    const blocked = await client.call("POST", "/api/alerts/subscribe", {
       body: { alertKind: "recall", productTypeSlug: "glue-stick" },
       headers: TURNSTILE,
     });
+    expect(blocked.status).toBe(503);
+    expect(blocked.body.error.code).toBe("recalls_unavailable");
+    const subscribe = await client.call("POST", "/api/alerts/subscribe", {
+      body: { alertKind: "price_change", productTypeSlug: "glue-stick" },
+      headers: TURNSTILE,
+    });
     expect(subscribe.status).toBe(201);
-    expect(subscribe.body.data.alertKind).toBe("recall");
+    expect(subscribe.body.data.alertKind).toBe("price_change");
     const list = await client.call("GET", "/api/alerts");
     expect(list.body.data.subscriptions).toHaveLength(1);
     expect(list.body.data.subscriptions[0].productTypeSlug).toBe("glue-stick");
@@ -662,7 +668,11 @@ describe("entitlements — Season Pass gates ad-free extras ONLY (§1.2)", () =>
       checklist: await client.call("GET", "/api/plan/checklist"),
       recalls: await client.call("GET", "/api/recalls"),
     };
-    for (const key of ["merge", "basket", "checklist", "recalls"] as const) {
+    for (const response of [before.recalls, after.recalls]) {
+      expect(response.status).toBe(503);
+      expect(response.body.error.code).toBe("recalls_unavailable");
+    }
+    for (const key of ["merge", "basket", "checklist"] as const) {
       expect(JSON.stringify(after[key].body.data)).toBe(
         JSON.stringify(before[key].body.data),
       );
@@ -680,8 +690,13 @@ describe("§1.4 response-shape walk — every envelope this suite produced", () 
     await client.call("GET", "/api/plan/checklist");
     await client.call("GET", "/api/lists");
     await client.call("GET", "/api/inventory");
-    await client.call("GET", "/api/recalls");
-    await client.call("POST", "/api/recalls/check", { body: { upc: "FIXTURE-UPC-0007" } });
+    // Only successful envelopes reach the provenance walk.
+    await client.call("GET", "/api/trend/fixture-gel-pen");
+    await client.call("GET", "/api/trend/fixture-sticker-set");
+    expect((await client.call("GET", "/api/recalls")).status).toBe(503);
+    const check = await client.call("POST", "/api/recalls/check", { body: { upc: "FIXTURE-UPC-0007" } });
+    expect(check.status).toBe(503);
+    expect(check.headers.get("cache-control")).toBe("no-store");
     let factNodes = 0;
     expect(client.envelopes.length).toBeGreaterThanOrEqual(10);
     for (const envelope of client.envelopes) factNodes += walkEnvelope(envelope);
