@@ -71,7 +71,7 @@ async function seedHousehold(client: WorkerClient, withExtras: boolean): Promise
   });
   expect(inventory.status).toBe(201);
   const alert = await client.call("POST", "/api/alerts/subscribe", {
-    body: { alertKind: "recall" },
+    body: { alertKind: "price_change" },
     headers: { [TURNSTILE_HEADER]: FIXTURE_TURNSTILE_PASS_TOKEN },
   });
   expect(alert.status).toBe(201);
@@ -170,7 +170,7 @@ describe("§1.7 one-pass deletion + export (workers, real D1)", () => {
     expect(data.lists.flatMap((l: { requirements: unknown[] }) => l.requirements)).toHaveLength(3);
     expect(data.inventory).toHaveLength(1);
     expect(data.alerts).toHaveLength(1);
-    expect(data.alerts[0].alertKind).toBe("recall");
+    expect(data.alerts[0].alertKind).toBe("price_change");
     expect(data.entitlements).toHaveLength(1);
     expect(data.entitlements[0].status).toBe("active");
 

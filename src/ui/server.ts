@@ -9,7 +9,7 @@
  * (POST -> redirect/render); client JS only enhances (public/assets/app.js).
  */
 import type { ApiDeps } from "../api/deps";
-import { handleApiRequest } from "../api/routes";
+import { handleApiRequest, recallStatus } from "../api/routes";
 import type {
   AlertKind,
   ApiOk,
@@ -306,14 +306,14 @@ async function loadItem(session: ApiSession, slug: string): Promise<ScreenState<
 async function loadSafety(session: ApiSession, upc: string | null): Promise<SafetyScreenState> {
   if (!session.deps.flags.liveSources.cpsc_recalls) return { kind: "unavailable" };
   const recalls = await callApi<RecallsData>(session, "GET", "/api/recalls");
-  if (!recalls.body.ok) return stateFromResponse(recalls.body);
+  if (!recalls.body.ok) return { kind: "unavailable" };
   let check: ApiOk<RecallCheckData> | null = null;
   const parts: ApiOk<unknown>[] = [recalls.body];
   if (upc !== null && upc.length > 0) {
     const checked = await callApi<RecallCheckData>(session, "POST", "/api/recalls/check", {
       json: { upc },
     });
-    if (!checked.body.ok) return stateFromResponse(checked.body);
+    if (!checked.body.ok) return { kind: "unavailable" };
     check = checked.body;
     parts.push(checked.body);
   }
@@ -473,14 +473,11 @@ export async function handleUiRequest(request: Request, deps: ApiDeps): Promise<
           session,
         );
       case "/admin/status": {
-        const recalls = await callApi<RecallsData>(session, "GET", "/api/recalls");
-        if (!recalls.body.ok) {
-          return htmlResponse(renderStatus(stateFromResponse(recalls.body)), session);
-        }
+        const status = await recallStatus(deps);
         return htmlResponse(
           renderStatus({
             kind: "ready",
-            envelope: { ...recalls.body, data: { sources: recalls.body.meta.sources } },
+            envelope: { ...status, data: { sources: status.meta.sources } },
           }),
           session,
         );
