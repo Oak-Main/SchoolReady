@@ -12,7 +12,7 @@
 import { BRAND } from "../../config/brand";
 import { HOME } from "../ui/copy/en";
 import { AEO_LAST_UPDATED, HOME_AEO } from "../ui/copy/aeo";
-import { canonicalOrigin } from "./config";
+import { PRIMARY_SOURCE_CITATIONS, canonicalOrigin } from "./config";
 
 /**
  * Schema.org types this product must never emit: they assert commercial or
@@ -165,5 +165,121 @@ export function faqPageJsonLd(): object {
         text: item.answer,
       },
     })),
+  };
+}
+
+export interface SymbioticGraphOptions {
+  readonly canonicalPath: string;
+  readonly headline: string;
+  readonly description: string;
+  readonly includeArticle: boolean;
+  readonly includeWebApp: boolean;
+  readonly includeFaq: boolean;
+  readonly breadcrumbItems: readonly BreadcrumbItem[] | null;
+}
+
+/**
+ * Connected Symbiotic AEO + GEO JSON-LD @graph for indexable routes.
+ * Every entity carries a canonical https:// @id URI, links cleanly to
+ * #organization / #website, cites verified primary sources, and passes
+ * assertNoInventedMarkup() via serializeJsonLd().
+ */
+export function symbioticGraphJsonLd(options: SymbioticGraphOptions): object {
+  const origin = canonicalOrigin();
+  const pageUrl = `${origin}${options.canonicalPath}`;
+  const orgId = `${origin}/#organization`;
+  const siteId = `${origin}/#website`;
+  const orgRef = { "@id": orgId };
+  const siteRef = { "@id": siteId };
+  const citations = [...PRIMARY_SOURCE_CITATIONS];
+
+  const graph: Record<string, unknown>[] = [
+    {
+      "@type": "Organization",
+      "@id": orgId,
+      name: BRAND.legalEntity,
+      alternateName: BRAND.name,
+      url: `${origin}/`,
+      email: BRAND.legalEmail,
+    },
+    {
+      "@type": "WebSite",
+      "@id": siteId,
+      name: BRAND.name,
+      url: `${origin}/`,
+      publisher: orgRef,
+    },
+  ];
+
+  if (options.includeArticle) {
+    graph.push({
+      "@type": "Article",
+      "@id": `${pageUrl}#article`,
+      headline: options.headline,
+      name: options.headline,
+      description: options.description,
+      url: pageUrl,
+      dateModified: AEO_LAST_UPDATED,
+      author: orgRef,
+      publisher: orgRef,
+      isPartOf: siteRef,
+      citation: citations,
+      isBasedOn: citations,
+    });
+  }
+
+  if (options.includeWebApp) {
+    graph.push({
+      "@type": "WebApplication",
+      "@id": `${pageUrl}#webapp`,
+      name: BRAND.name,
+      url: `${origin}/`,
+      description: HOME.lead,
+      applicationCategory: "EducationalApplication",
+      operatingSystem: "Web",
+      isAccessibleForFree: true,
+      dateModified: AEO_LAST_UPDATED,
+      isPartOf: siteRef,
+      publisher: orgRef,
+      citation: citations,
+      isBasedOn: citations,
+    });
+  }
+
+  if (options.includeFaq) {
+    const items = HOME_AEO.faqItems(BRAND.name, BRAND.domain);
+    graph.push({
+      "@type": "FAQPage",
+      "@id": `${pageUrl}#faq`,
+      isPartOf: siteRef,
+      dateModified: AEO_LAST_UPDATED,
+      mainEntity: items.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.answer,
+        },
+      })),
+    });
+  }
+
+  if (options.breadcrumbItems !== null) {
+    graph.push({
+      "@type": "BreadcrumbList",
+      "@id": `${pageUrl}#breadcrumb`,
+      isPartOf: siteRef,
+      itemListElement: options.breadcrumbItems.map((item, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: item.name,
+        item: `${origin}${item.path}`,
+      })),
+    });
+  }
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": graph,
   };
 }

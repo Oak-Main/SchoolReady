@@ -420,7 +420,12 @@ export function renderIntake(state: IntakeScreenState): Screen {
       return {
         ...base,
         sections: [
-          intro(INTAKE.title, INTAKE.lead),
+          {
+            kind: "content",
+            body: html`<h1>${INTAKE.title}</h1><p class="lead" data-aeo-answer>${INTAKE.lead}</p><ul>${joinHtml(
+              INTAKE.formSteps.map((step) => html`<li>${step}</li>`),
+            )}</ul>`,
+          },
           { kind: "form", body: html`${tabs(state.tab)}${body}` },
         ],
       };

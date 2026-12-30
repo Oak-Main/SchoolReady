@@ -19,6 +19,18 @@ export function canonicalOrigin(): string {
   return `https://${BRAND.domain}`;
 }
 
+/** Symbiotic AEO + GEO topology and provenance constants. */
+export const SYMBIOTIC_DOMAIN_ID = "dom_backtoacademy";
+export const SYMBIOTIC_INDEXNOW_KEY = "ad014b9be1c2ba24a5df2dd89a003d62";
+export const SYMBIOTIC_FACTS_ROUTE = "/data/page-facts.json";
+export const SYMBIOTIC_VERTICAL = "EDITORIAL_GUIDE";
+
+export const PRIMARY_SOURCE_CITATIONS = [
+  "https://www.cpsc.gov/Recalls",
+  "https://nces.ed.gov/ccd/files.asp",
+  "https://www.streamlinedsalestax.org/for-businesses/sales-tax-holidays",
+] as const;
+
 /* ------------------------------------------------------------------ */
 /* Programmatic quality gate thresholds                                */
 /* ------------------------------------------------------------------ */

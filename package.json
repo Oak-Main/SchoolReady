@@ -13,7 +13,7 @@
     "test": "vitest run",
     "test:a11y": "playwright test",
     "test:e2e": "playwright test --config=playwright.e2e.config.ts",
-    "build": "node scripts/build-static.mjs",
+    "build": "node scripts/build-static.mjs && node scripts/build-symbiotic-geo.mjs --dist-dir dist --domain-id dom_backtoacademy --canonical-origin https://backtoacademy.com --vertical EDITORIAL_GUIDE --citation https://www.cpsc.gov/Recalls --citation https://nces.ed.gov/ccd/files.asp --citation https://www.streamlinedsalestax.org/for-businesses/sales-tax-holidays",
     "verify": "npm run lint && npm run typecheck && npm run test"
   },
   "devDependencies": {
