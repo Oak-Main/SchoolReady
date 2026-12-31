@@ -133,11 +133,19 @@ export function renderSections(sections: readonly PageSection[]): Html {
 export interface SeoHead {
   readonly robots: string;
   readonly canonicalUrl: string | null;
+  readonly indexNowKey?: string | null;
+  readonly factsHref?: string | null;
   /** Serialized JSON-LD blocks (already validated + "<"-escaped). */
   readonly jsonLd: readonly string[];
 }
 
-const SEO_DEFAULT: SeoHead = { robots: "noindex", canonicalUrl: null, jsonLd: [] };
+const SEO_DEFAULT: SeoHead = {
+  robots: "noindex",
+  canonicalUrl: null,
+  indexNowKey: null,
+  factsHref: null,
+  jsonLd: [],
+};
 
 export interface RenderOptions {
   fixtureMode: boolean;
@@ -164,6 +172,8 @@ export function renderDocument(screen: Screen, options: RenderOptions): string {
 <meta name="description" content="${screen.description}">
 <meta name="robots" content="${seo.robots}">
 ${seo.canonicalUrl ? html`<link rel="canonical" href="${seo.canonicalUrl}">
+` : null}${seo.indexNowKey ? html`<meta name="indexnow-key" content="${seo.indexNowKey}">
+` : null}${seo.factsHref ? html`<link rel="alternate" type="application/json" href="${seo.factsHref}">
 ` : null}${joinHtml(seo.jsonLd.map((block) => html`<script type="application/ld+json">${raw(block)}</script>
 `))}<meta property="og:type" content="website">
 <meta property="og:site_name" content="${BRAND.name}">

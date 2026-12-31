@@ -1,0 +1,51 @@
+name: Symbiotic AEO + GEO Check
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  symbiotic-aeo-geo-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build static output
+        run: npm run build
+
+      - name: Capture PR diff
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git diff --unified=0 "origin/${{ github.base_ref }}...HEAD" > /tmp/caller-pr.diff
+          else
+            git diff --unified=0 HEAD~1...HEAD > /tmp/caller-pr.diff || : > /tmp/caller-pr.diff
+          fi
+
+      - name: Run Symbiotic AEO + GEO Lint
+        run: >-
+          node scripts/aeo-geo-lint.mjs
+          --workspace-dir .
+          --dist-dir dist
+          --domain-id dom_backtoacademy
+          --canonical-origin https://backtoacademy.com
+          --vertical EDITORIAL_GUIDE
+          --layout-lock-status STANDARD
+          --diff-file /tmp/caller-pr.diff
+          --report-out /tmp/aeo-geo-lint-report.json

@@ -31,7 +31,7 @@ export function renderMethodology(): Screen {
   const articleHeader = html`<header class="page-section">
 <h1>${METHODOLOGY.title}</h1>
 <p class="text-data-s muted">Last updated: ${AEO_LAST_UPDATED} — ${METHODOLOGY_AEO.changelog}</p>
-<p class="lead aeo-bluf">${METHODOLOGY_AEO.bluf(
+<p class="lead aeo-bluf" data-aeo-answer>${METHODOLOGY_AEO.bluf(
     BRAND.name,
     BRAND.domain,
     MIN_ORGANIC_FAMILIES_FOR_TREND,

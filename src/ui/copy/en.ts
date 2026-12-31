@@ -177,6 +177,11 @@ export const HOME = {
 export const INTAKE = {
   title: "Add a supply list",
   lead: "Paste the list, type items in, or upload a photo or PDF of the handout. You review everything before it is saved.",
+  formSteps: [
+    "Paste raw lines from a teacher handout, type single items, or upload a photo or PDF.",
+    "Personal names, teachers, and room numbers are stripped before anything is shown back to you.",
+    "Review and confirm every proposed product, unit, and quantity before saving to your session.",
+  ] as const,
   tabPaste: "Paste text",
   tabManual: "Type items",
   tabUpload: "Upload a photo or PDF",

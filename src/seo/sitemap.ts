@@ -78,10 +78,27 @@ export function generateSitemapXml(input: SitemapInput = {}): string {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`;
 }
 
+export const REQUIRED_CRAWLER_AGENTS = [
+  "Googlebot",
+  "Bingbot",
+  "OAI-SearchBot",
+  "ChatGPT-User",
+  "PerplexityBot",
+  "ClaudeBot",
+] as const;
+
 export function generateRobotsTxt(): string {
   const origin = canonicalOrigin();
+  const groups = REQUIRED_CRAWLER_AGENTS.flatMap((agent) => [
+    `User-agent: ${agent}`,
+    "Allow: /",
+    "Disallow: /api/",
+    "",
+  ]);
   return [
+    ...groups,
     "User-agent: *",
+    "Allow: /",
     "Disallow: /api/",
     "",
     `Sitemap: ${origin}/sitemap.xml`,

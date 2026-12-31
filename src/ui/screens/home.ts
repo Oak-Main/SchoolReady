@@ -17,7 +17,7 @@ export function renderHome(): Screen {
   const articleHeader = html`<header class="page-section">
 <h1>${HOME.title}</h1>
 <p class="text-data-s muted">Last updated: ${AEO_LAST_UPDATED} — ${HOME_AEO.changelog}</p>
-<p class="lead aeo-bluf">${HOME_AEO.bluf(BRAND.name, BRAND.domain)}</p>
+<p class="lead aeo-bluf" data-aeo-answer>${HOME_AEO.bluf(BRAND.name, BRAND.domain)}</p>
 <aside class="aeo-key-facts card" aria-label="${HOME_AEO.keyFactsTitle}">
 <h2>${HOME_AEO.keyFactsTitle}</h2>
 <ul>${joinHtml(
